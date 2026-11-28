@@ -78,7 +78,6 @@ informative:
   RFC5004:
   RFC5065:
   RFC5492:
-  RFC5549:
   RFC6286:
   RFC6514:
   RFC6793:
@@ -90,6 +89,7 @@ informative:
   RFC7964:
   RFC8212:
   RFC8654:
+  RFC8950:
   RFC9003:
   RFC9072:
   RFC9687:
@@ -2337,8 +2337,8 @@ thus, the "session reset" or "AFI/SAFI disable" approach MUST be used.
 "That which was expected", while somewhat vague, is intended to
 encompass the Next Hop field encoding specified for the AFI/SAFI and is
 potentially modified by any extensions in use. For example, if
-{{RFC5549}} is in use, then the Next Hop field would have to have a
-length of 4 or 16.
+{{RFC8950}} is in use with AFI/SAFI 1/1, then the Next Hop field would
+have to have a length of 4, 16, or 32.
 
 {{nlrisyntax_locating}} and {{nlrisyntax_correctness}} provide further
 discussion of the handling of this attribute. 
