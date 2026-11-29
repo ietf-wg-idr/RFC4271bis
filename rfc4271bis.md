@@ -1877,6 +1877,11 @@ be discarded and the UPDATE message continues to be processed. This
 approach MUST NOT be used except in the case of an attribute that has no
 effect on route selection or installation.
 
+When multiple attribute errors exist in an UPDATE message, if the same
+approach is specified for the handling of these malformed attributes,
+then the specified approach MUST be used. Otherwise, the approach with
+the strongest action MUST be used.
+
 ### Path Attribute Length Fields
 
 There are two error cases in which the Total Attribute Length value can
