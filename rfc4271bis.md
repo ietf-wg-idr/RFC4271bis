@@ -5513,14 +5513,14 @@ malformed if the attribute length is not 8.
 This document defines two encodings for AFI/SAFI 1/1 routing
 information: the preferred MP-BGP encoding and the legacy IPv4
 encoding.
- 
+
 In the preferred encoding, NLRI are carried in the MP_REACH_NLRI
 and MP_UNREACH_NLRI path attributes, and the first field following
 the common header is the Reserved field. In the legacy encoding,
 NLRI are carried directly in the Withdrawn Routes and Network Layer
 Reachability Information fields of the UPDATE message, and the first
 field following the common header is Withdrawn Routes Length.
- 
+
 A conforming UPDATE message uses exactly one of these encodings.
 Receivers SHOULD nevertheless be prepared to receive UPDATE messages
 that violate this restriction, as described in {{robustness}}.
