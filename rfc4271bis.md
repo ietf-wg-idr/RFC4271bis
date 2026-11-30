@@ -164,8 +164,9 @@ that can (and cannot) be enforced using BGP.  BGP can support only those
 policies conforming to the destination-based forwarding paradigm.
 
 This document also assumes a hop-by-hop forwarding paradigm. When other
-forwarding paradigms are used (notably, tunneling or source routing), 
-certain correctness requirements assumed herein can be relaxed.
+forwarding paradigms are used (notably, tunneling or source routing),
+some requirements intended to ensure consistent route selection by all
+routers in an autonomous system can be relaxed.
 
 This document describes BGP in terms of AFI/SAFI-specific reachability
 information and the MP_REACH_NLRI and MP_UNREACH_NLRI attributes. The
