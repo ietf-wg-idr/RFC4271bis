@@ -126,9 +126,10 @@ families whose NLRI represent IP address prefixes. Other
 AFI/SAFI-specific NLRI definitions may specify additional or different
 semantics.
 
-This document obsoletes RFC 4271 and many other RFCs. It updates
-RFC 7606, RFC 7607 and RFC 9774 by subsuming their functionality as 
-relates to RFC 4271.
+This document obsoletes RFC 4271 and many other RFCs. It updates RFC
+7607 and RFC 9774 by subsuming their functionality as relates to RFC
+4271. It updates RFC 7606 by subsuming its functionality as relates to
+RFC 4271 and RFC 4760.
 
 --- middle
 
@@ -297,6 +298,12 @@ NLRI:
     types can be defined with any structure, including one where there
     is no inherent prefix relationship between different NLRI. NLRI
     additionally participate in route identity, as described under Key.
+    
+  : Although the term "Network Layer Reachability Information" 
+    originated in the context of network-layer routing, some AFI/SAFI
+    (for example, {{RFC7432}}) define NLRI that carry information beyond
+    traditional network-layer reachability. The term "NLRI" is retained
+    for historical reasons.
     
 Prefix:
   : An address prefix as defined in {{nlri}}. A prefix can be an 
@@ -750,7 +757,7 @@ My Legacy Autonomous System:
     ({{as4byte}}). An exception applies when backward compatibility
     procedures are in use with a peer that does not support 4-octet AS
     numbers; see {{as2byteopen}} for details. The value MUST NOT be 0.
- 
+
 Hold Time:
   : This 2-octet unsigned integer indicates the number of seconds
     the sender proposes for the value of the Hold Timer.  Upon
@@ -993,7 +1000,7 @@ IANA.
 
 This capability SHOULD be sent with the OPEN, unless the peer does not
 support capabilities ({{capbackcompat}}), or the peering is
-configured to use only the legacy NLRI encoding {{nlrilegacy}}.
+configured to use only the legacy NLRI encoding ({{nlrilegacy}}).
 
 The fields in the Capabilities Optional Parameter are set as follows.
 The Capability Code field is set to 1 (which indicates Multiprotocol
@@ -1027,7 +1034,7 @@ SAFI:
 A speaker that supports multiple <AFI, SAFI> tuples includes them as
 multiple Capabilities.
 
-To have a bi-directional exchange of routing information for a
+To have <!-- a bi-directional --> an exchange of routing information for a
 particular <AFI, SAFI> between a pair of BGP speakers, each such speaker
 MUST advertise to the other the capability to support that particular
 <AFI, SAFI>.
@@ -1037,7 +1044,8 @@ It does not provide a mechanism to advertise support for individual NLRI
 types or other subtype encodings that may be defined within a particular
 AFI/SAFI. As a result, a BGP speaker may receive NLRI types that it does
 not support even though it has advertised support for that AFI/SAFI.
-(Example cases are listed in {{typednlri}}.)
+(Further discussion, including example cases, can be found in 
+{{typednlri}}.)
 
 ##  UPDATE Message Format {#updatefmt}
 
@@ -1063,7 +1071,8 @@ simultaneously advertises and withdraws routes, as discussed in
 For IPv4 unicast routes, a legacy encoding is also available for
 backward compatibility. The following description applies when the
 legacy encoding is not in use. The legacy encoding is documented in
-{{nlrilegacy}}.
+{{nlrilegacy}}, including discussion of how the two encodings are
+distinguished and parsed.
 
 The UPDATE message consists of the fixed-size BGP header followed by a
 reserved field which MUST contain zeroes, and a set of path attributes,
@@ -1243,14 +1252,14 @@ h) MP_REACH_NLRI (Type Code 14):
   : MP_REACH_NLRI is an optional non-transitive attribute whose
     length is variable. It is used to advertise one or more routes
     together with their associated next-hop information when the legacy
-    encoding is not in use ({{nlrilegacy}}).
+    encoding ({{nlrilegacy}}) is not in use.
  
   : Usage of this attribute is defined in {{mpreach}}.
  
 i) MP_UNREACH_NLRI (Type Code 15):
   : MP_UNREACH_NLRI is an optional non-transitive attribute whose
     length is variable. It is used to withdraw one or more routes when
-    the legacy encoding is not in use ({{nlrilegacy}}).
+    the legacy encoding ({{nlrilegacy}}) is not in use.
 
   : Usage of this attribute is defined in {{mpunreach}}.
 
@@ -1652,7 +1661,7 @@ Network Layer Reachability Information (NLRI):
 The next-hop information carried in the MP_REACH_NLRI attribute defines
 the Network Layer address of the router that SHOULD be used to reach the
 destinations identified by the advertised NLRI.  Rules for constructing
-this information are supplied in ({{nexthoprules}}).
+this information are supplied in {{nexthoprules}}.
 
 An UPDATE message that carries the MP_REACH_NLRI attribute MUST NOT
 carry the NEXT_HOP attribute. If such a message contains the NEXT_HOP
@@ -2190,7 +2199,7 @@ validly have an attribute length of zero.
 Determination of the NLRI carried in an UPDATE message containing a
 malformed attribute relies on properties specified elsewhere in this
 document:
- 
+
 - If present, the MP_REACH_NLRI or MP_UNREACH_NLRI attribute is encoded
 as the first path attribute in the UPDATE message. (See {{mpreach}} and
 {{mpunreach}}.)
@@ -4268,7 +4277,7 @@ If the local system receives a KEEPALIVE message (KeepAliveMsg
 
 - restarts its HoldTimer, if the negotiated HoldTime value is
   non-zero, and
- 
+
 - starts the SendHoldTimer if the SendHoldTime and the
   negotiated HoldTime are both non-zero, and
 
@@ -4607,16 +4616,16 @@ triggered by a different event:
 
 {: style="format %c)"}
 
-* Phase 1 {{phase1}} is responsible for calculating the degree of preference
+* Phase 1 ({{phase1}}) is responsible for calculating the degree of preference
    for each route received from a peer.
 
-* Phase 2 {{phase2}} is invoked on completion of phase 1.  It is 
+* Phase 2 ({{phase2}}) is invoked on completion of phase 1.  It is 
   responsible for choosing the best route out of all those available for
   each distinct NLRI, and for installing each chosen route into the
   Loc-RIB. (Since NLRI are compared according to their key, two NLRI are
   considered distinct if their keys do not match.)
 
-* Phase 3 {{phase3}} is invoked after the Loc-RIB has been modified.  It is
+* Phase 3 ({{phase3}}) is invoked after the Loc-RIB has been modified.  It is
    responsible for disseminating routes in the Loc-RIB to each peer,
    according to local policy. Route aggregation can optionally be
    performed within this phase.
@@ -5498,6 +5507,23 @@ The AS4_AGGREGATOR attribute in an UPDATE message SHALL be considered
 malformed if the attribute length is not 8.
 
 ## Legacy IPv4 Route Encoding {#nlrilegacy}
+
+### Distinguishing Legacy from Non-Legacy UPDATEs
+
+This document defines two encodings for AFI/SAFI 1/1 routing
+information: the preferred MP-BGP encoding and the legacy IPv4
+encoding.
+ 
+In the preferred encoding, NLRI are carried in the MP_REACH_NLRI
+and MP_UNREACH_NLRI path attributes, and the first field following
+the common header is the Reserved field. In the legacy encoding,
+NLRI are carried directly in the Withdrawn Routes and Network Layer
+Reachability Information fields of the UPDATE message, and the first
+field following the common header is Withdrawn Routes Length.
+ 
+A conforming UPDATE message uses exactly one of these encodings.
+Receivers SHOULD nevertheless be prepared to receive UPDATE messages
+that violate this restriction, as described in {{robustness}}.
 
 ### Legacy UPDATE Message Format {#nlrilegacyupdate}
 
