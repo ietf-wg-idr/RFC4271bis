@@ -12,7 +12,9 @@ This repo contains the IDR working group's effort to produce a Full Standard doc
 
 The slides and other WG materials provide full context, but at a high level our goal is to meet the requirements from BCP 9 for Full Standard (see the IETF-123 slides), with as little scope creep as we can manage. That having been said, some creep has been hard to avoid. Major factors include:
 
-- It's not possible to get approval for a Full Standard that doesn't include IPv6 support. This means either advancing (at minimum) RFCs 2545, 4760, and 5492 as independent documents too, or merging them into the base spec. 
+- It's not possible to get approval for a Full Standard that doesn't include IPv6 support. This means merging RFCs 2545, 4760, and 5492 into the base spec. (This was discussed at IETF-127, see the linked slide deck above.)
+- It's desirable to also integrate RFC 6793 (Four-Byte AS). This was also discussed at IETF-127. 
+- It's desirable to set the stage, if possible, to allow future generations to remove support for obsolete features (such as Two-Byte ASes). 
 - It's at least highly desirable, if not mandatory, to update the finite state machine to incorporate the various state machine updates that have been done in other RFCs, such as 4724.
 
 ### Ground Rules and Guidelines
@@ -42,6 +44,7 @@ We are currently managing our work through the Issues. Ways to contribute:
 
 - Claim an issue to work on. Use the "assign yourself" link to claim it. Please also add a comment indicating you're claiming it. If possible, include a guesstimate for your timeline.
 - Please use one pull request per issue.
+- In your PR, please include a changelog entry, following the pattern established in the document.
 
 ### Review
 
