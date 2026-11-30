@@ -6181,7 +6181,7 @@ safe to assign.
 | 1            | Transitive      | (this document) |
 | 2            | Partial         | (this document) |
 | 3            | Extended Length | (this document) |
-| 4            | Deprecated      | (this document) |
+| 4            | Deprecated (was introduced in draft-ietf-idr-optional-transitive-03 as "Neighbor-Complete") | (this document) |
 | 5-7          | Unassigned                        |
 
 ##  Message Types
