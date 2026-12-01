@@ -514,9 +514,9 @@ types define a hierarchy among NLRI values; others do not.
 In the address families defined by this document, the entire NLRI
 participates in route identity and is therefore the key. The NLRI is an
 IP address prefix identifying a set of destinations, and the path
-attributes describe a path to those destinations. Relationships among
-these NLRI are hierarchical: a less-specific prefix contains all
-destinations identified by more-specific prefixes that it covers.
+attributes describe a path to those destinations. Relationships among 
+these NLRI are hierarchical: a less-specific prefix identifies a 
+superset of the destinations identified by a more-specific prefix.
 
 Routes are advertised between BGP speakers in UPDATE messages.
 Multiple routes that have the same path attributes can be advertised
@@ -4985,23 +4985,15 @@ complete, the local BGP speaker runs the Update-Send process of {{updatesend}}.
 
 ### Overlapping Routes {#overlap}
 
-A BGP speaker may transmit routes with overlapping Network Layer
-Reachability Information (NLRI) to another BGP speaker.  NLRI overlap,
-for AFI/SAFI defined in this document, occurs when the sets of
-destinations identified by two distinct NLRI intersect. Because these
-AFI/SAFI encode NLRI as IP prefixes, overlap always exhibits a subset
-relationship.  A route describing a smaller set of destinations (a
-longer prefix) is said to be more specific than a route describing a
-larger set of destinations (a shorter prefix); similarly, a route
-describing a larger set of destinations is said to be less specific than
-a route describing a smaller set of destinations.
-<!-- xxx I *could* move this to the {{nlri}} section, or for that matter 
- {{routes_adv_store}} where I talk about routes defining a hierarchy. 
- Not sure, but it's starting to feel like bits of this problem are 
- spread throughout the doc and don't need to be separated. -->
+For the AFI/SAFI defined in this document, overlap occurs when the
+destination sets identified by two NLRI intersect. As described in
+{{routes_adv_store}}, these NLRI form a hierarchy based on prefix
+containment: a less-specific prefix identifies a superset of the
+destinations identified by a more-specific prefix. Consequently,
+overlap always exhibits a subset relationship.
 
-The precedence relationship effectively decomposes less specific
-routes into two parts:
+This relationship effectively decomposes less specific routes into two
+parts:
 
 - a set of destinations described only by the less specific route,
   and
