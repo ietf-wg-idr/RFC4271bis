@@ -4815,8 +4815,8 @@ SHOULD be logged.
 
 ####  Breaking Ties (Phase 2) {#phase2tiebreak}
 
-In its Adj-RIBs-In, a BGP speaker may have several routes for the same
-NLRI that have the same degree of preference.  The local
+In its Adj-RIBs-In, a BGP speaker may have several routes with
+matching NLRI and the same degree of preference.  The local
 speaker can select only one of these routes for inclusion in the
 associated Loc-RIB.  The local speaker considers all routes with the
 same degrees of preference, both those received from internal peers,
