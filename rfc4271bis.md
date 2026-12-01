@@ -1633,44 +1633,44 @@ Address Family Identifier (AFI):
      {{IANA.address-family-numbers}}.
    
 Subsequent Address Family Identifier (SAFI):
- : This field in combination with the Address Family Identifier
- field identifies the set of Network Layer protocols to which
- the address carried in the Next Hop must belong, the way in
- which the address of the next hop is encoded, and the semantics
- of the Network Layer Reachability Information that follows.  If
- the Next Hop is allowed to be from more than one Network Layer
- protocol, the encoding of the Next Hop MUST provide a way to
- determine its Network Layer protocol.
+   : This field in combination with the Address Family Identifier
+     field identifies the set of Network Layer protocols to which the
+     address carried in the Next Hop must belong, the way in which the
+     address of the next hop is encoded, and the semantics of the
+     Network Layer Reachability Information that follows.  If the Next
+     Hop is allowed to be from more than one Network Layer protocol, the
+     encoding of the Next Hop MUST provide a way to determine its
+     Network Layer protocol.
 
 Length of Next Hop Network Address:
- : A 1-octet field whose value expresses the length of the "Network
- Address of Next Hop" field, measured in octets. Collectively, this
- field and the next are also called the "Next Hop field."
+   : A 1-octet field whose value expresses the length of the "Network
+     Address of Next Hop" field, measured in octets. Collectively, this
+     field and the next are also called the "Next Hop field."
 
 Network Address of Next Hop:
- : A variable-length field that contains the Network Address of the next
- router on the path to the destination system.  The Network Layer
- protocol associated with the Network Address of the Next Hop is
- identified by a combination of <AFI, SAFI> carried in the attribute. 
- Collectively, this field and the previous are also called the "Next Hop
- field."
+   : A variable-length field that contains the Network Address of the next
+     router on the path to the destination system.  The Network Layer
+     protocol associated with the Network Address of the Next Hop is
+     identified by a combination of <AFI, SAFI> carried in the
+     attribute. Collectively, this field and the previous are also
+     called the "Next Hop field."
 
 Reserved:
- : A 1-octet field that MUST be set to 0, and MUST be ignored
- upon receipt.
+   : A 1-octet field that MUST be set to 0, and MUST be ignored
+     upon receipt.
 
 Network Layer Reachability Information (NLRI):
- : A variable-length field that contains the NLRI being advertised.
- The semantics of the NLRI are identified by the <AFI, SAFI>
- combination carried in the attribute.
+   : A variable-length field that contains the NLRI being advertised.
+     The semantics of the NLRI are identified by the <AFI, SAFI>
+     combination carried in the attribute.
 
- : When the Subsequent Address Family Identifier (SAFI) field is set to
- 1 or 2, the Network Layer Reachability Information field contains a
- sequence of NLRI encoded as specified in {{nlri}}. When the SAFI field
- is set to any other value, the NLRI encoding is dependent on the
- specification of that SAFI. In general, the encoding is dependent on
- the concatenation of AFI and SAFI, such that the same SAFI can have
- different encodings for different AFIs.
+   : When the Subsequent Address Family Identifier (SAFI) field is set to
+     1 or 2, the Network Layer Reachability Information field contains a
+     sequence of NLRI encoded as specified in {{nlri}}. When the SAFI
+     field is set to any other value, the NLRI encoding is dependent on
+     the specification of that SAFI. In general, the encoding is
+     dependent on the concatenation of AFI and SAFI, such that the same
+     SAFI can have different encodings for different AFIs.
   
 The next-hop information carried in the MP_REACH_NLRI attribute defines
 the Network Layer address of the router that SHOULD be used to reach the
