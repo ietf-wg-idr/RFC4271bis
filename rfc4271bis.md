@@ -1317,8 +1317,11 @@ The End-of-RIB Marker MUST be sent at the end of the initial routing
 update for a given <AFI, SAFI>.
 
 Even though transmission of the End-of-RIB Marker is mandatory, some
-older implementations may not do so. Therefore, an implementation 
-SHOULD be robust in the event the EoR is not received. 
+older implementations may not do so. Therefore, an implementation
+SHOULD NOT indefinitely defer processing that is awaiting receipt of
+an EoR Marker. An implementation MAY use implementation-specific
+mechanisms, such as timers, to ensure that such processing eventually
+proceeds.
 
 ## KEEPALIVE Message Format {#keepalivefmt}
 
