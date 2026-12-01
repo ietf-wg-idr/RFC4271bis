@@ -526,9 +526,9 @@ Routes are stored in the Routing Information Bases (RIBs): namely,
 the Adj-RIBs-In, the Loc-RIB, and the Adj-RIBs-Out, as described in
 {{rib}}.
 
-If a BGP speaker chooses to re-advertise information learned from a
-peer, it may add to, or modify, the path attributes before advertising
-that information to another peer.
+If a BGP speaker chooses to re-advertise a route learned from a peer, it
+may add to, or modify, its path attributes before advertising the
+resulting route to another peer.
 
 BGP provides three mechanisms by which a speaker can indicate that a
 previously advertised route is no longer available for use:
