@@ -1521,9 +1521,14 @@ Length range between 0 and 128.
 
 ## Other NLRI Encodings {#othernlri}
 
-The AFI/SAFI define the encoding and semantics of the NLRI. AFI/SAFI not
-specified in this document may define NLRI with arbitrary structure,
-including structures that do not exhibit prefix relationships.
+Other AFI/SAFI may define NLRI encodings that do not use the
+<length, prefix> representation described above. The encoding and
+semantics of the NLRI are defined by the corresponding AFI/SAFI
+specification.
+
+AFI/SAFI not specified in this document may define NLRI with arbitrary
+structure, including structures that do not exhibit prefix
+relationships.
 
 In the context of this document, route identity is determined by the key
 associated with the NLRI. Future AFI/SAFI definitions are expected to
