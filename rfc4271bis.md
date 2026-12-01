@@ -1493,9 +1493,9 @@ The use and meaning of these fields are as follows:
 
 * Length:
    The Length field indicates the length, in bits, of the address
-   prefix.  A length of zero indicates a prefix that matches all (as
-   specified by the address family) addresses (with prefix, itself, of
-   zero octets).
+   prefix.  A length of zero indicates a prefix that matches all 
+   (as specified by the address family) addresses, with the Prefix 
+   field absent.
 
 * Prefix:
    The Prefix field contains an address prefix followed by enough
