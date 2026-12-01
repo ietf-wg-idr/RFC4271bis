@@ -4619,7 +4619,6 @@ Route selection then consists of the
 individual application of the degree of preference function to each
 feasible route, followed by the choice of the one with the highest
 degree of preference.
-<!-- xxx ECMP -->
 
 The Decision Process operates on routes contained in the Adj-RIBs-In,
 and is responsible for:
