@@ -2540,17 +2540,18 @@ exist, the relevant subcode SHOULD be used.
 A BGP speaker MAY support the ability to impose a locally-configured
 upper bound on the number of NLRI the speaker is willing to accept from
 a neighbor.  When the upper bound is reached, the speaker, under control
-of local configuration, either (a) discards new NLRI from the neighbor
-(while maintaining the BGP connection with the neighbor), or (b)
-terminates the BGP connection with the neighbor. If the BGP speaker
-decides to terminate its BGP connection with a neighbor because the
-number of NLRI received from the neighbor exceeds the locally-configured
-upper bound, then the speaker MUST send the neighbor a NOTIFICATION
-message with the Error Code Cease and the Error Subcode "Maximum Number
-of Prefixes Reached".  The speaker MAY log this locally.  The message
-MAY include the AFI/SAFI and the upper bound in the "Data" field, as
-shown in {{maxprefix}}, where the meaning and use of the <AFI, SAFI>
-tuple is the same as defined elsewhere in this document.
+of local configuration, either (a) rejects routes whose NLRI are not
+already present in the Adj-RIB-In associated with the neighbor (while
+maintaining the BGP connection with the neighbor), or (b) terminates the
+BGP connection with the neighbor. If the BGP speaker decides to
+terminate its BGP connection with a neighbor because the number of NLRI
+received from the neighbor exceeds the locally-configured upper bound,
+then the speaker MUST send the neighbor a NOTIFICATION message with the
+Error Code Cease and the Error Subcode "Maximum Number of Prefixes
+Reached".  The speaker MAY log this locally.  The message MAY include
+the AFI/SAFI and the upper bound in the "Data" field, as shown in
+{{maxprefix}}, where the meaning and use of the <AFI, SAFI> tuple is the
+same as defined elsewhere in this document.
 
 ~~~~ aasvg
     +-------------------------------+
