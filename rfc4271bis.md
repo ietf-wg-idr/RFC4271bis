@@ -4571,8 +4571,7 @@ to other BGP speakers.
 
 If the UPDATE message withdraws one or more routes, the previously
 advertised routes identified by the NLRI being withdrawn SHALL be
-removed from the Adj-RIB-In.  This BGP speaker SHALL run its Decision
-Process because the withdrawn routes are no longer available for use.
+removed from the Adj-RIB-In.  
 
 If the UPDATE message advertises one or more routes, the Adj-RIB-In will
 be updated as follows: if the NLRI of a new route matches the NLRI of a
