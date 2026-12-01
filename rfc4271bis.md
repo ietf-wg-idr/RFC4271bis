@@ -1908,6 +1908,11 @@ The AS number 0 MUST NOT be added to the AS_PATH; see {{own-asn}}. The
 advertised AS_PATH MUST NOT contain an AS_SET unless AS_SET propagation 
 has been enabled by local configuration.
 
+###  NEXT_HOP
+
+The NEXT_HOP attribute is only used with the legacy IPv4 encoding;
+see {{legacynexthop}}.
+
 ###  MULTI_EXIT_DISC {#med}
 
 The MULTI_EXIT_DISC is an optional non-transitive attribute that is
