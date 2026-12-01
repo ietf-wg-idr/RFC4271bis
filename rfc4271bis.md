@@ -1976,9 +1976,10 @@ A BGP speaker that receives a route with the ATOMIC_AGGREGATE
 attribute SHOULD NOT remove the attribute when propagating the route
 to other speakers. <!-- same here -->
 
-A BGP speaker that receives a route with the ATOMIC_AGGREGATE attribute
-MUST NOT advertise a more specific NLRI (as defined in {{overlap}})
-derived from that route.
+A BGP speaker that receives a route with the ATOMIC_AGGREGATE
+attribute MUST NOT de-aggregate that route. That is, the speaker
+MUST NOT create more-specific NLRI (as defined in {{overlap}})
+from the route.
 
 A BGP speaker that receives a route with the ATOMIC_AGGREGATE
 attribute needs to be aware of the fact that the actual path to
