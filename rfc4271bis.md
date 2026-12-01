@@ -1092,8 +1092,7 @@ as shown below:
 Legacy Withdrawn Routes Length:
   : This 2-octet field MUST be zero (MBZ) on transmission and
     ignored on receipt when this encoding is used. In the legacy IPv4
-    encoding, the same field position contains the Withdrawn Routes
-    Length field; see {{nlrilegacyupdate}}.
+    encoding, the field can have a non-zero value ({{nlrilegacyupdate}}).
 
 Total Path Attribute Length:
   : This 2-octet unsigned integer indicates the total length of 
@@ -1270,7 +1269,7 @@ i) MP_UNREACH_NLRI (Type Code 15):
   : Usage of this attribute is defined in {{mpunreach}}.
 
 The minimum length of the UPDATE message is 23 octets -- 19 octets for
-the fixed header + 2 octets for the Legacy Withdrawn Routes Length field
+the fixed header + 2 octets for the legacy Withdrawn Routes Length field
 + 2 octets for the Total Path Attribute Length.
 
 An MP_REACH_NLRI attribute advertises one or more NLRI. Each route
@@ -5540,7 +5539,7 @@ encoding.
 
 In the preferred encoding, NLRI are carried in the MP_REACH_NLRI and
 MP_UNREACH_NLRI path attributes, and the first field following the
-common header is the Legacy Withdrawn Routes Length field; in this
+common header is the legacy Withdrawn Routes Length field; in this
 encoding its value is required to be zero (MBZ). In the legacy encoding,
 NLRI are carried directly in the Withdrawn Routes and Network Layer
 Reachability Information fields of the UPDATE message, and the first
