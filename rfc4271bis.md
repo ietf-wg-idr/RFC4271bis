@@ -1698,6 +1698,10 @@ encoding. The term "NH" in this section means either the Next Hop
 field, or the NEXT_HOP attribute, depending on the context in which the
 rules are being used.
 
+These rules apply only to AFI/SAFI that carry next-hop information.
+Other AFI/SAFI specifications might define NLRI that do not require or
+carry next-hop information.
+
 1. When sending a message to an internal peer, if the route is not
    locally originated, the BGP speaker SHOULD NOT modify the NH unless
    it has been explicitly configured to announce its own address as the
