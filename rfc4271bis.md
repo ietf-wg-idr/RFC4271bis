@@ -1877,10 +1877,8 @@ be discarded and the UPDATE message continues to be processed. This
 approach MUST NOT be used except in the case of an attribute that has no
 effect on route selection or installation.
 
-When multiple attribute errors exist in an UPDATE message, if the same
-approach is specified for the handling of these malformed attributes,
-then the specified approach MUST be used. Otherwise, the approach with
-the strongest action MUST be used.
+When multiple attribute errors exist in an UPDATE message, the approach
+with the strongest action MUST be used.
 
 ### Path Attribute Length Fields
 
@@ -5637,6 +5635,12 @@ To do and/or not done:
   Some FSM text still reflects assumptions from the 2-octet ASN era and
   will be reviewed separately as part of a planned FSM update.
   
+## Version 07
+
+- Restored RFC 7606's rule for an UPDATE message with multiple
+  attribute errors (RFC 7606 Section 3, item h), which had not been
+  carried over, in a shorter but equivalent form. (Issue #222)
+
 # TCP Options that May Be Used with BGP {#tcpopts}
 
 If a local system TCP user interface supports the TCP PUSH function,
