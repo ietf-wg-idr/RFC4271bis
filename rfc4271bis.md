@@ -264,7 +264,7 @@ Key:
     and ancillary fields that do not. Such documents sometimes refer to
     the former category of fields as the "prefix", but a more accurate
     description is "key". For the NLRI types defined in this document,
-    all of the NLRI participates in route identity and therefore the key
+    all of the NLRI participates in route identity, and therefore the key
     is the same as the NLRI.
 
 Legacy IPv4 Encoding:
@@ -5115,11 +5115,12 @@ Adj-RIBs-Out.
 
 Aggregation reduces the amount of information that a BGP speaker must
 store and exchange with other BGP speakers. Routes can be aggregated by
-applying the following procedure to their Network Layer Reachability
-Information and path attributes. For the AFI/SAFI defined in this
-document, aggregation combines the destination sets identified by
-multiple NLRI into a less-specific IP prefix. The path attributes of the
-aggregated route are then derived according to the rules below.
+combining the destination sets identified by their NLRI and by deriving
+path attributes for the resulting route according to the following
+procedure. For the AFI/SAFI defined in this document, aggregation
+combines the destination sets identified by multiple NLRI into a
+less-specific IP prefix. The path attributes of the aggregated route are
+then derived according to the rules below.
 
 Routes that have different MULTI_EXIT_DISC attributes SHALL NOT be
 aggregated.
