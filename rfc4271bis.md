@@ -2191,6 +2191,9 @@ be discarded and the UPDATE message continues to be processed. This
 approach MUST NOT be used except in the case of an attribute that has no
 effect on route selection or installation.
 
+When multiple attribute errors exist in an UPDATE message, the approach
+with the strongest action MUST be used.
+
 ### Path Attribute Length Fields
 
 There are two error cases in which the Total Attribute Length value can
@@ -6130,6 +6133,10 @@ To do and/or not done:
 
 - Added robustness rules for when an update combines announcements and
   withdrawals, and/or old and new NLRI encodings. (Issue #218)(Issue #167)
+  
+- Restored RFC 7606's rule for an UPDATE message with multiple
+  attribute errors (RFC 7606 Section 3, item h), which had not been
+  carried over, in a shorter but equivalent form. (Issue #222)
 
 # TCP Options that May Be Used with BGP {#tcpopts}
 
