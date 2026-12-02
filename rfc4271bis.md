@@ -4687,8 +4687,8 @@ ineligible, the route MUST NOT serve as an input to the next phase
 of route selection; otherwise, the return value MUST be used as
 the LOCAL_PREF value in any propagation of the route into IBGP.
 
-> The exact nature of this policy information, and the computation
-involved, is a local matter.
+> The exact nature of this policy information and the computation
+involved is a local matter.
 
 ###  Phase 2: Route Selection {#phase2}
 
@@ -6137,6 +6137,10 @@ To do and/or not done:
 - Restored RFC 7606's rule for an UPDATE message with multiple
   attribute errors (RFC 7606 Section 3, item h), which had not been
   carried over, in a shorter but equivalent form. (Issue #222)
+
+## Version 08
+
+- Editorial fixes. (Issue #192)
 
 # TCP Options that May Be Used with BGP {#tcpopts}
 
