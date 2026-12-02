@@ -3408,14 +3408,15 @@ listening side (the sender of the first SYN/ACK) is called an
 incoming connection.  (See {{activepassive}} for information on the
 terms active and passive used below.)
 
-A BGP implementation MUST connect to and listen on TCP port 179 for
-incoming connections in addition to trying to connect to peers.  For
-each incoming connection, a state machine MUST be instantiated.
-There exists a period in which the identity of the peer on the other
-end of an incoming connection is known, but the BGP identifier is not
-known.  During this time, both an incoming and outgoing connection
-may exist for the same configured peering.  This is referred to as a
-connection collision (see {{collision}}).
+A BGP implementation SHOULD listen for incoming TCP connections on port
+179. It SHOULD attempt to establish outgoing TCP connections to its
+peers using destination port 179.  For each incoming connection, a state
+machine MUST be instantiated. There exists a period in which the
+identity of the peer on the other end of an incoming connection is
+known, but the BGP identifier is not known.  During this time, both an
+incoming and outgoing connection may exist for the same configured
+peering.  This is referred to as a connection collision (see
+{{collision}}).
 
 A BGP implementation will have, at most, one FSM for each configured
 peering, plus one FSM for each incoming TCP connection for which the
@@ -6135,6 +6136,10 @@ To do and/or not done:
 
 - Rewrite RIB conceptual description for greater accuracy and 
   brevity. (Issue #183)
+
+- Correct a conflict between SHOULD and MUST for the same
+  essential requirement (port 179). This downgrades a MUST
+  to a SHOULD to make the two consistent. (Issue #191)
 
 - Editorial and proofreading fixes. (Issue #182)(Issue #187)
   (Issue #189)(Issue #192)
