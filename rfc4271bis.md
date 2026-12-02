@@ -205,6 +205,10 @@ Autonomous System (AS):
     of an AS appears to other ASes to have a single coherent interior
     routing plan, and presents a consistent picture of the
     destinations that are reachable through it.
+    
+Best Path (or Bestpath):
+  : The route selected by the Phase 2 Decision Process for a
+    given NLRI and installed into the Loc-RIB.
 
 BGP Identifier:
   : A 4-octet, unsigned, non-zero integer that should be unique within 
@@ -4646,6 +4650,9 @@ triggered by a different event:
   responsible for choosing the best route out of all those available for
   each distinct NLRI, and for installing each chosen route into the
   Loc-RIB. 
+  
+  The route chosen for installation into the Loc-RIB is sometimes
+  referred to as the "best path" for that NLRI.
 
 * Phase 3 ({{phase3}}) is invoked after the Loc-RIB has been modified.  It is
    responsible for disseminating routes in the Loc-RIB to each peer,
@@ -6133,6 +6140,8 @@ To do and/or not done:
   carried over, in a shorter but equivalent form. (Issue #222)
 
 ## Version 08
+
+- Supply a definition for best path/bestpath. (Issue #135)
 
 - Rewrite RIB conceptual description for greater accuracy and 
   brevity. (Issue #183)
