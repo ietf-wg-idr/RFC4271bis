@@ -2430,8 +2430,8 @@ system MAY check whether the leftmost (with respect to the position of
 octets in the protocol message) AS in the AS_PATH attribute is equal to
 the autonomous system number of the peer that sent the message.  If the
 check determines this is not the case, the attribute MUST be treated as
-malformed and the "treat-as-withdraw" approach used (unless this default
-is overridden by configuration).  This is a case of semantic, not
+malformed, and the "treat-as-withdraw" approach used (unless this default
+is overridden by configuration).  This is a case of semantic, rather than
 syntactic, invalidity.
 
 #### MULTI_EXIT_DISC Error Handling
@@ -6140,7 +6140,7 @@ To do and/or not done:
 
 ## Version 08
 
-- Editorial fixes. (Issue #189)(Issue #192)
+- Editorial fixes. (Issue #187)(Issue #189)(Issue #192)
 
 # TCP Options that May Be Used with BGP {#tcpopts}
 
