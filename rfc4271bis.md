@@ -564,33 +564,26 @@ three distinct parts:
 {: ribparts}
 
 * Adj-RIBs-In: 
-   The Adj-RIBs-In store routing information learned
+   The Adj-RIBs-In store unprocessed routing information learned
    from inbound UPDATE messages that were received from other BGP
    speakers.  Their contents represent routes that are available
    as input to the Decision Process.
 
 * Loc-RIB: 
-   The Loc-RIB contains the local routing information the
-   BGP speaker selected by applying its local policies to the
-   routing information contained in its Adj-RIBs-In.  These are
-   the routes that will be used by the local BGP speaker.  The
-   next hop for each of these routes must be resolvable via the
-   local BGP speaker's Routing Table.
+   The Loc-RIB contains the routes selected by the local BGP speaker's
+   Decision Process from the routing information contained in its
+   Adj-RIBs-In, with local policy applied as part of the selection.
+   These are the routes that will be used by the local BGP speaker. The
+   next-hop information associated with each route must be resolvable
+   via the local BGP speaker's Routing Table.
 
 * Adj-RIBs-Out: 
-   The Adj-RIBs-Out store information the local BGP
-   speaker selected for advertisement to its peers.  The routing
+   Each Adj-RIB-Out stores information the local BGP
+   speaker selected for advertisement to a given peer.  The routing
    information stored in the Adj-RIBs-Out will be carried in the
    local BGP speaker's UPDATE messages and advertised to its
    peers.
 {: ribparts}
-
-In summary, the Adj-RIBs-In contain unprocessed routing information
-that has been advertised to the local BGP speaker by its peers; the
-Loc-RIB contains the routes that have been selected by the local BGP
-speaker's Decision Process; and the Adj-RIBs-Out organize the routes
-for advertisement to specific peers (by means of the local speaker's
-UPDATE messages).
 
 Although the conceptual model distinguishes between Adj-RIBs-In,
 Loc-RIB, and Adj-RIBs-Out, this neither implies nor requires that an
@@ -6140,7 +6133,11 @@ To do and/or not done:
 
 ## Version 08
 
-- Editorial fixes. (Issue #187)(Issue #189)(Issue #192)
+- Rewrite RIB conceptual description for greater accuracy and 
+  brevity. (Issue #183)
+
+- Editorial and proofreading fixes. (Issue #187)(Issue #189)
+  (Issue #192)
 
 # TCP Options that May Be Used with BGP {#tcpopts}
 
