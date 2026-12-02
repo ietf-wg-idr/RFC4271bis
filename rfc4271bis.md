@@ -115,7 +115,7 @@ reachability information includes information on the list of
 Autonomous Systems (ASes) that reachability information traverses.
 This information is sufficient for constructing a graph of AS
 connectivity for this reachability from which routing loops may be
-pruned, and, at the AS level, some policy decisions may be enforced.
+pruned and policy decisions may be enforced at the AS level.
 
 BGP-4 provides a set of mechanisms for exchanging various types of
 network layer routing information (NLRI), identified by Address Family
@@ -145,8 +145,8 @@ reachability information with other BGP systems.  This network
 reachability information includes information on the list of
 Autonomous Systems (ASes) that reachability information traverses.
 This information is sufficient for constructing a graph of AS
-connectivity for this reachability, from which routing loops may be
-pruned and, at the AS level, some policy decisions may be enforced.
+connectivity for this reachability from which routing loops may be
+pruned and policy decisions may be enforced at the AS level.
 
 BGP-4 provides a set of mechanisms for exchanging various types of
 network layer routing information (NLRI), identified by Address Family
@@ -6136,8 +6136,8 @@ To do and/or not done:
 - Rewrite RIB conceptual description for greater accuracy and 
   brevity. (Issue #183)
 
-- Editorial and proofreading fixes. (Issue #187)(Issue #189)
-  (Issue #192)
+- Editorial and proofreading fixes. (Issue #182)(Issue #187)
+  (Issue #189)(Issue #192)
 
 # TCP Options that May Be Used with BGP {#tcpopts}
 
