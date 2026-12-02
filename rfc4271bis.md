@@ -299,6 +299,10 @@ NLRI:
     is no inherent prefix relationship between different NLRI. NLRI
     additionally participate in route identity, as described under Key.
     
+  : NLRI are compared according to their keys. Two NLRI are
+    considered distinct from one another only if their keys do not
+    match.
+    
   : Although the term "Network Layer Reachability Information" 
     originated in the context of network-layer routing, some AFI/SAFI
     (for example, {{RFC7432}}) define NLRI that carry information beyond
@@ -4644,8 +4648,7 @@ triggered by a different event:
 * Phase 2 ({{phase2}}) is invoked on completion of phase 1.  It is 
   responsible for choosing the best route out of all those available for
   each distinct NLRI, and for installing each chosen route into the
-  Loc-RIB. (Since NLRI are compared according to their key, two NLRI are
-  considered distinct if their keys do not match.)
+  Loc-RIB. 
 
 * Phase 3 ({{phase3}}) is invoked after the Loc-RIB has been modified.  It is
    responsible for disseminating routes in the Loc-RIB to each peer,
@@ -5076,8 +5079,8 @@ advertisements and route aggregation.
 The parameter MinRouteAdvertisementIntervalTimer determines the
 minimum amount of time that must elapse between the advertisement
 and/or withdrawal of routes for a given NLRI by a BGP
-speaker to a peer.  This rate limiting procedure applies on a 
-per-NLRI basis, although the value of
+speaker to a peer.  This rate limiting procedure applies on 
+the basis of each distinct NLRI, although the value of
 MinRouteAdvertisementIntervalTimer is set on a per BGP peer basis.
 
 Two UPDATE messages sent by a BGP speaker to a peer that advertise or
