@@ -2723,7 +2723,7 @@ The state session attribute indicates the current state of the BGP
 FSM.  The ConnectRetryCounter indicates the number of times a BGP
 peer has tried to establish a peer session.
 
-The mandatory session attributes related to timers are described in {{timers}}
+The mandatory session attributes related to timers are described in {{timers}}.
 Each timer has a "timer" and a "time" (the initial value).
 
 The optional Session attributes are listed below.  These optional session attributes may be supported, either per connection or per local system:
@@ -6140,7 +6140,7 @@ To do and/or not done:
 
 ## Version 08
 
-- Editorial fixes. (Issue #192)
+- Editorial fixes. (Issue #189)(Issue #192)
 
 # TCP Options that May Be Used with BGP {#tcpopts}
 
