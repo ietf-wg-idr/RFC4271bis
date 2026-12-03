@@ -5158,28 +5158,28 @@ AS_PATH attribute:
      each individual route.
      
      Otherwise, for the purpose of aggregating AS_PATH attributes, we
-     model each AS within the AS_PATH attribute as a tuple <type,
-     value>, where "type" identifies a type of the path segment the AS
-     belongs to (e.g., AS_SEQUENCE, AS_SET), and "value" identifies the
-     AS number.  An aggregated AS_PATH attribute can be formed as
-     follows:
+     model each AS within the AS_PATH attribute as an element
+     <segment-type, AS-number>, where "segment-type" identifies the type
+     of path segment the AS belongs to (e.g., AS_SEQUENCE, AS_SET), and
+     "AS-number" identifies the AS number. An aggregated AS_PATH
+     attribute can be formed as follows:
 
-   : - determine the longest leading sequence of tuples of type
-     AS_SEQUENCE (as defined above) common to all the AS_PATH attributes
-     of the routes to be aggregated.  Make this sequence the leading
-     sequence of the aggregated AS_PATH attribute.
+   : - determine the longest leading sequence of elements of type
+     AS_SEQUENCE common to all the AS_PATH attributes of the routes to
+     be aggregated. Make this sequence the leading sequence of the
+     aggregated AS_PATH attribute.
 
-     - for each pair of adjacent tuples in the aggregated AS_PATH,
-     if both tuples have the same type (which they will), merge 
-     them together, as long as doing so will not cause a segment 
-     with a length greater than 255 to be generated.
-          
-     - Attach the ATOMIC_AGGREGATE path attribute to the aggregated 
-     route. 
-     
+     - encode the resulting sequence of elements into AS_PATH segments.
+     Consecutive elements having the same segment type are encoded
+     within the same AS_PATH segment, provided that the resulting
+     segment would not contain more than 255 AS numbers.
+
+     - Attach the ATOMIC_AGGREGATE path attribute to the aggregated
+     route.
+
      Except in the identical AS_PATH case described in the first
-     paragraph, the aggregation procedure will not consume all tuples.
-     This is why the ATOMIC_AGGREGATE attribute is attached. 
+     paragraph, the aggregation procedure will not consume all
+     elements. This is why the ATOMIC_AGGREGATE attribute is attached.
      
      Optionally, the resulting AS_PATH MAY be truncated further. 
      Details of when and how to do so are beyond the scope of this
@@ -5190,7 +5190,6 @@ AS_PATH attribute:
      "consistent brief" which further truncates the AS_PATH under
      some circumstances.
      
-
 ATOMIC_AGGREGATE:
    : If at least one of the routes to be aggregated has
      ATOMIC_AGGREGATE path attribute, then the aggregated route
@@ -6141,6 +6140,9 @@ To do and/or not done:
 
 ## Version 08
 
+- Correct a minor bug in the definition of the AS_PATH aggregation 
+  algorithm. (Issue #96)
+  
 - Supply a definition for best path/bestpath. (Issue #135)
 
 - Rewrite RIB conceptual description for greater accuracy and 
