@@ -2975,9 +2975,11 @@ Note: The optional session attributes clarify the BGP FSM
 description for existing features of BGP implementations.
 The optional session attributes may be pre-defined for an
 implementation and not readable via management interfaces
-for existing correct implementations.  As newer BGP MIBs
-(version 2 and beyond) are supported, these fields will be
-accessible via a management interface.
+for existing correct implementations.  
+<!-- xxx I removed the sentence that mentioned "as newer
+ BGP MIBs" etc to close Issue #190. It's not clear to me
+ that the rest of the note has much currency either, but
+ we can address this when we do the FSM scrub. -->
 
 ### Administrative Events
 
@@ -6148,6 +6150,8 @@ To do and/or not done:
 
 - Rewrite RIB conceptual description for greater accuracy and 
   brevity. (Issue #183)
+
+- MIB sentence was severely outdated. Deleted it. (Issue #190)
 
 - Correct a conflict between SHOULD and MUST for the same
   essential requirement (port 179). This downgrades a MUST
