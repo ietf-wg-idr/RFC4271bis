@@ -2492,11 +2492,10 @@ closed.
 
 ## Send Hold Timer Expired Error Handling {#sendholdtimerexperr}
 
-If the SendHoldTimer expires, then a NOTIFICATION message with the 
-"Send Hold Timer Expired" Error Code MAY be sent and the BGP 
-connection MUST be closed. Additionally, an error MUST be logged
-in the local system, indicating the "Send Hold Timer Expired" Error 
-Code.
+If the SendHoldTimer {{timers}} expires, then a NOTIFICATION message
+with the "Send Hold Timer Expired" Error Code MAY be sent and the BGP
+connection MUST be closed. Additionally, an error MUST be logged in the
+local system, indicating the "Send Hold Timer Expired" Error Code.
 
 The subcode for NOTIFICATION message "Send Hold Timer Expired" is set
 to 0 and is not used; no additional data is to be appended to the end
@@ -5246,7 +5245,7 @@ MinASOriginationIntervalTimer (see {{freqoforigination}}), and
 MinRouteAdvertisementIntervalTimer (see {{mrai}}).
 
 Three optional timers MAY be supported: DelayOpenTimer, IdleHoldTimer
-and SendHoldTimer (see {{fsm}}).  {{fsm}} describes their use.
+and SendHoldTimer.  {{fsm}} describes their use.
 
 ConnectRetryTime is a mandatory FSM attribute that stores the initial
 value for the ConnectRetryTimer.  The suggested default value for the
@@ -6159,6 +6158,8 @@ To do and/or not done:
 
 - Editorial and proofreading fixes. (Issue #182)(Issue #187)
   (Issue #189)(Issue #192)
+  
+- Add a forward reference for sendholdtimer. (Issue #199)
   
 - Keepalive interval can be < 1 sec after jitter is applied and
   that's OK. (Issue #229)
