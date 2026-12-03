@@ -39,6 +39,7 @@ We are currently managing our work through the Issues. Ways to contribute:
 ### Suggest
 
 - Is something missing? Open an issue!
+- If your issue requires you to reference a section, please list both the section number *and the document version*, and/or reference it by section title, and/or by anchor.
   
 ### Contribute 
 
