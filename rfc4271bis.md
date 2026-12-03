@@ -1337,9 +1337,10 @@ Hold Timer.
 
 If no other message has been sent for one third of the Hold Time
 interval, a KEEPALIVE message SHOULD be sent.  KEEPALIVE messages MUST
-NOT be sent more frequently than one per second.  An implementation MAY
-adjust the rate at which it sends KEEPALIVE messages as a function of
-the Hold Time interval.
+NOT be scheduled for transmission more frequently than one per second
+prior to the application of jitter.  An implementation MAY adjust the
+rate at which it sends KEEPALIVE messages as a function of the Hold Time
+interval.
 
 If the negotiated Hold Time interval is zero, then periodic KEEPALIVE
 messages MUST NOT be sent.
@@ -6154,6 +6155,9 @@ To do and/or not done:
 
 - Editorial and proofreading fixes. (Issue #182)(Issue #187)
   (Issue #189)(Issue #192)
+  
+- Keepalive interval can be < 1 sec after jitter is applied and
+  that's OK. (Issue #229)
 
 # TCP Options that May Be Used with BGP {#tcpopts}
 
