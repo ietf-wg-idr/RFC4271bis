@@ -2484,11 +2484,10 @@ outside the scope of this document.
 
 ##  Hold Timer Expired Error Handling {#holdtimerexperr}
 
-If a system does not receive successive KEEPALIVE, UPDATE, and/or
-NOTIFICATION messages within the period specified in the Hold Time
-field of the OPEN message, then the NOTIFICATION message with the
-Hold Timer Expired Error Code is sent and the BGP connection is
-closed.
+If a system does not receive at least one BGP message within the period
+specified in the Hold Time field of the OPEN message, then the
+NOTIFICATION message with the Hold Timer Expired Error Code is sent and
+the BGP connection is closed.
 
 ## Send Hold Timer Expired Error Handling {#sendholdtimerexperr}
 
@@ -6146,6 +6145,10 @@ To do and/or not done:
   algorithm. (Issue #96)
   
 - Supply a definition for best path/bestpath. (Issue #135)
+
+- Any BGP message resets the hold timer, not just certain 
+  types. This is nominally a normative change, but I believe in this
+  case the spec was incorrect. (Issue #181)
 
 - Rewrite RIB conceptual description for greater accuracy and 
   brevity. (Issue #183)
