@@ -1907,7 +1907,9 @@ Whenever the modification of the AS_PATH attribute calls for
 including or prepending the AS number of the local system, the local
 system MAY include/prepend more than one instance of its own AS
 number in the AS_PATH attribute.  This is controlled via local
-configuration.
+configuration. A common use of this feature is to influence route
+selection in other autonomous systems by increasing the apparent
+AS path length; see {{phase2tiebreak}}.
 
 The AS number 0 MUST NOT be added to the AS_PATH; see {{own-asn}}. The
 advertised AS_PATH MUST NOT contain an AS_SET unless AS_SET propagation 
@@ -6161,6 +6163,8 @@ To do and/or not done:
   algorithm. (Issue #96)
   
 - Supply a definition for best path/bestpath. (Issue #135)
+
+- Mention what AS_PATH prepending is used for. (Issue #175)
 
 - Document "always compare med" (as an option that MAY be provided
   but MUST be disabled by default). (Issue #176)
