@@ -1165,8 +1165,10 @@ the length of the attribute data in octets.
 
 > The remaining octets of the Path Attribute represent the
 attribute value and are interpreted according to the Attribute
-Flags and the Attribute Type Code.  The supported Attribute
-Type Codes, and their attribute values and uses are as follows:
+Flags and the Attribute Type Code. 
+
+> The Attributes defined in this document and their values and 
+uses are as follows:
 
 > a) ORIGIN (Type Code 1):
  : ORIGIN is an attribute whose Optional bit is set to 0, whose
@@ -1192,11 +1194,12 @@ Type Codes, and their attribute values and uses are as follows:
    segment value>.
 
 > The path segment type is a 1-octet length field with the
-following values defined:
+following values defined by this document (additional values
+are defined in {{RFC5065}}):
 
 |Value  |  Segment Type                                       |
 |-------|-----------------------------------------------------|
-| 1 (deprecated)    |    AS_SET: deprecated                     |
+| 1 (deprecated)    |    AS_SET (deprecated): unordered set of ASes a route in the UPDATE message has traversed                     |
 | 2     |    AS_SEQUENCE: ordered set of ASes a route in the UPDATE message has traversed                 |
 {: #aspath_segtypes title="AS_PATH Segment Type Values"}
 
@@ -1219,12 +1222,11 @@ Transitive bit is set to 1, and whose Partial bit is set to 0.
 : This attribute is used only with the legacy IPv4 unicast route
 encoding described in {{nlrilegacy}}.
 
-d) MULTI_EXIT_DISC (Type Code 4):
-: This is an optional non-transitive attribute that is a
-four-octet unsigned integer.  The value of this attribute
-MAY be used by a BGP speaker's Decision Process to
-discriminate among multiple entry points to a neighboring
-autonomous system.
+d) MULTI_EXIT_DISC (MED) (Type Code 4):
+: This is an optional non-transitive attribute that is a four-octet
+unsigned integer.  The value of this attribute MAY be used by a BGP
+speaker's Decision Process to discriminate among multiple entry points
+to a neighboring autonomous system.
 
 : Considerations for the deployment of this attribute are 
 given in {{RFC7964}}.
@@ -1920,7 +1922,7 @@ has been enabled by local configuration.
 The NEXT_HOP attribute is only used with the legacy IPv4 encoding;
 see {{legacynexthop}}.
 
-###  MULTI_EXIT_DISC {#med}
+###  MULTI_EXIT_DISC (MED) {#med}
 
 The MULTI_EXIT_DISC is an optional non-transitive attribute that is
 intended to be used on external (inter-AS) links to discriminate
@@ -2434,7 +2436,7 @@ exception cases noted:
   strategy of "session reset" MAY be used. ({{RFC7947}}, if used, 
   provides a use case for disabling this check.)
 
-#### MULTI_EXIT_DISC Error Handling
+#### MULTI_EXIT_DISC (MED) Error Handling
 
 The attribute is considered malformed if its length is not 4.
 
@@ -6163,6 +6165,8 @@ To do and/or not done:
   algorithm. (Issue #96)
   
 - Supply a definition for best path/bestpath. (Issue #135)
+
+- Several clarity/readability improvements. (Issue #174)
 
 - Mention what AS_PATH prepending is used for. (Issue #175)
 
