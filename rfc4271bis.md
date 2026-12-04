@@ -6144,8 +6144,9 @@ To do and/or not done:
   
 - Supply a definition for best path/bestpath. (Issue #135)
 
-- Remove the AFI/SAFI disable error handling strategy. It 
-  appears to be a never-implemented feature. (Issue #178)
+- Remove the AFI/SAFI disable error handling strategy. This is a
+  normative change, but it appears to be a never-implemented feature.
+  (Issue #178)
 
 - In AS_PATH error handling, distinguish between semantic and
   syntactic errors. This includes a normative change; see the
