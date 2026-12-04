@@ -86,6 +86,7 @@ informative:
   RFC7606:
   RFC7607:
   RFC7705:
+  RFC7947:
   RFC7964:
   RFC8212:
   RFC8654:
@@ -2403,12 +2404,9 @@ ORIGIN attribute, SHALL be handled using the approach of
 
 #### AS_PATH Error Handling
 
-An AS_PATH is considered malformed if it contains AS 0 in any position.
-It is considered malformed if it contains an AS_SET unless acceptance
-of AS_SETS has been enabled by local configuration. It is also
-considered malformed if an unrecognized segment type is encountered or
-if it contains a malformed segment.  A segment is considered malformed
-if any of the following are true:
+An AS_PATH is considered malformed if an unrecognized segment type is
+encountered or if it contains a malformed segment.  A segment is
+considered malformed if any of the following are true:
 
 - There is an overrun where the Path Segment Length field of the last
 segment encountered would cause the Attribute Length to be exceeded.
@@ -2423,14 +2421,21 @@ An UPDATE message with a malformed AS_PATH attribute, or with a missing
 AS_PATH attribute, SHALL be handled using the approach of 
 "treat-as-withdraw". <!-- but bgpsec changes this -->
 
-If the UPDATE message is received from an external peer, the local
-system MAY check whether the leftmost (with respect to the position of
-octets in the protocol message) AS in the AS_PATH attribute is equal to
-the autonomous system number of the peer that sent the message.  If the
-check determines this is not the case, the attribute MUST be treated as
-malformed, and the "treat-as-withdraw" approach used (unless this default
-is overridden by configuration).  This is a case of semantic, rather than
-syntactic, invalidity.
+The following are semantic, rather than syntactic, errors. The
+"treat-as-withdraw" approach MUST be used for them except in the
+exception cases noted:
+
+- The AS_PATH contains AS 0 in any position.
+
+- The AS_PATH contains an AS_SET, unless acceptance of AS_SETs has
+  been enabled by local configuration.
+
+- The UPDATE message is received from an external peer, and the
+  leftmost AS in the AS_PATH attribute is not equal to the autonomous
+  system number of the peer that sent the message. This check MAY be
+  disabled by configuration. If this check is performed and fails, the
+  strategy of "session reset" MAY be used. ({{RFC7947}}, if used, 
+  provides a use case for disabling this check.)
 
 #### MULTI_EXIT_DISC Error Handling
 
@@ -6145,6 +6150,10 @@ To do and/or not done:
   algorithm. (Issue #96)
   
 - Supply a definition for best path/bestpath. (Issue #135)
+
+- In AS_PATH error handling, distinguish between semantic and
+  syntactic errors. This includes a normative change; see the
+  GitHub issue for full details. (Issue #179)
 
 - Any BGP message resets the hold timer, not just certain 
   types. This is nominally a normative change, but I believe in this
