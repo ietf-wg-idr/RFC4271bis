@@ -6149,7 +6149,7 @@ To do and/or not done:
 
 - Reference RFC 4724 (Graceful Restart) from the points in the 
   FSM that it modifies, and from the connection collision 
-  section. (Issue #18)
+  section. (Issue #15)
   
 - Correct a minor bug in the definition of the AS_PATH aggregation 
   algorithm. (Issue #96)
