@@ -4917,6 +4917,12 @@ comparison with an IBGP-learned route, then removing the
 MULTI_EXIT_DISC attribute, and advertising the route has been
 proven to cause route loops.
 
+> An implementation MAY provide a configuration option to consider
+MULTI_EXIT_DISC to be comparable regardless of the neighboring AS from
+which the route was learned. If enabled, the pseudo-code function
+neighborAS(n) always returns the same value. If present, this option
+MUST NOT be enabled by default.
+
 * If at least one of the candidate routes was received via EBGP,
    remove from consideration all routes that were not received via
    EBGP.
@@ -6155,6 +6161,9 @@ To do and/or not done:
   algorithm. (Issue #96)
   
 - Supply a definition for best path/bestpath. (Issue #135)
+
+- Document "always compare med" (as an option that MAY be provided
+  but MUST be disabled by default). (Issue #176)
 
 - Don't re-specify the Decision Process (badly!) in the Fatal 
   Error Handling section; instead, describe the consequences.
