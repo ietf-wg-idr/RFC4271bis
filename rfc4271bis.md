@@ -2013,24 +2013,24 @@ are treated as non-fatal; this is discussed in more detail in
 
 ## Fatal Error Handling {#fatalerrors}
 
-When any of the conditions described here are detected, for any
-Message Header error, or an error in any message type other than the 
-UPDATE message, a
-NOTIFICATION message, with the indicated Error Code, Error Subcode,
-and Data fields, is sent, and the BGP connection is closed (unless it
-is explicitly stated that no NOTIFICATION message is to be sent and
-the BGP connection is not to be closed).  If no Error Subcode is
-specified, then a zero MUST be used. For errors affecting the UPDATE
+When any of the conditions described here are detected, for any Message
+Header error, or an error in any message type other than the UPDATE
+message, a NOTIFICATION message, with the indicated Error Code, Error
+Subcode, and Data fields, is sent, and the BGP connection is closed
+(unless it is explicitly stated that no NOTIFICATION message is to be
+sent and the BGP connection is not to be closed).  If no Error Subcode
+is specified, then a zero MUST be used. For errors affecting the UPDATE
 message, see further details in {{updatemsgerr}}.
 
-The phrase "the BGP connection is closed" means the TCP connection
-has been closed, the associated Adj-RIB-In has been cleared, and all
-resources for that BGP connection have been deallocated.  Entries in
-the Loc-RIB associated with the remote peer are marked as invalid.
-The local system recalculates its best routes for the destinations of
-the routes marked as invalid.  Before the invalid routes are deleted
-from the system, it advertises, to its peers, either withdraws for
-the routes marked as invalid, or the new best routes.
+The phrase "the BGP connection is closed" means the TCP connection has
+been closed, the associated Adj-RIB-In has been cleared, and all
+resources for that BGP connection have been deallocated. ({{RFC4724}}
+and {{RFC8538}}, if used, modify this.)
+
+When the routes learned over the connection are removed from the
+Adj-RIB-In, the Decision Process is run as described in {{decision}}.
+The resulting changes to the Loc-RIB and Adj-RIBs-Out are then processed
+according to the normal Decision Process procedures. 
 
 Unless specified explicitly, the Data field of the NOTIFICATION
 message that is sent to indicate an error is empty.
@@ -6155,6 +6155,10 @@ To do and/or not done:
   algorithm. (Issue #96)
   
 - Supply a definition for best path/bestpath. (Issue #135)
+
+- Don't re-specify the Decision Process (badly!) in the Fatal 
+  Error Handling section; instead, describe the consequences.
+  Also adds another reference to Graceful Restart. (Issue #177)
 
 - Remove the AFI/SAFI disable error handling strategy. This is a
   normative change, but it appears to be a never-implemented feature.
