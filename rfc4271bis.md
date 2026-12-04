@@ -2169,15 +2169,6 @@ message.
 - Session reset: A fatal error. A NOTIFICATION is sent and the session
 terminated, as described in {{fatalerrors}}.
 
-- AFI/SAFI disable: This is a variant procedure of session reset,
-originally introduced in {{RFC4760}}. A BGP speaker that detects an
-error in a message for a given AFI/SAFI can optionally delete all the
-BGP routes received from that neighbor whose AFI/SAFI is the same as the
-one carried in the incorrect MP_REACH_NLRI or MP_UNREACH_NLRI attribute
-and thereafter ignore all the subsequent routes with that AFI/SAFI
-received over that session.  We refer to this as "disabling a
-particular AFI/SAFI" or "AFI/SAFI disable".
-
 - Treat-as-withdraw: In this approach, the UPDATE message containing the
 path attribute in question MUST be treated as though all contained
 routes had been withdrawn just as if they had been explicitly withdrawn
@@ -2372,7 +2363,7 @@ If the Length of Next Hop Network Address field of the MP_REACH_NLRI
 attribute is inconsistent with that which was expected, the attribute is
 considered malformed. Since the Next Hop field precedes the NLRI field
 in the attribute, it will not be possible to reliably locate the NLRI;
-thus, the "session reset" or "AFI/SAFI disable" approach MUST be used.
+thus, the "session reset" approach MUST be used.
 
 "That which was expected", while somewhat vague, is intended to
 encompass the Next Hop field encoding specified for the AFI/SAFI and is
@@ -6152,6 +6143,9 @@ To do and/or not done:
   algorithm. (Issue #96)
   
 - Supply a definition for best path/bestpath. (Issue #135)
+
+- Remove the AFI/SAFI disable error handling strategy. It 
+  appears to be a never-implemented feature. (Issue #178)
 
 - In AS_PATH error handling, distinguish between semantic and
   syntactic errors. This includes a normative change; see the
