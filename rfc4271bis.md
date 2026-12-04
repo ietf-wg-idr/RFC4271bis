@@ -1926,7 +1926,8 @@ point with the lower metric is preferred.  If received over
 EBGP, the MULTI_EXIT_DISC attribute MAY be propagated over IBGP to
 other BGP speakers within the same AS (see also {{phase2tiebreak}}).  The
 MULTI_EXIT_DISC attribute received from a neighboring AS MUST NOT be
-propagated to other neighboring ASes.
+propagated to other neighboring ASes. ({{RFC5065}}, if used, modifies
+this.)
 
 A BGP speaker MUST implement a mechanism (based on local
 configuration) that allows the MULTI_EXIT_DISC attribute to be
@@ -2447,7 +2448,8 @@ handled using the approach of "treat-as-withdraw".
 #### LOCAL_PREF Error Handling
 
 If the attribute is received from an external neighbor, it SHALL be
-discarded using the approach of "attribute discard".
+discarded using the approach of "attribute discard". ({{RFC5065}}, if
+used, modifies this.)
 
 If the attribute is received from an internal neighbor, it SHALL be
 considered malformed if its length is not equal to 4.  If malformed, the
@@ -5466,7 +5468,7 @@ Otherwise,
 In order to construct the AS path information, it is necessary to
 first calculate the number of AS numbers in the AS_PATH and AS4_PATH
 attributes using the method specified in {{phase2tiebreak}}
-and in [RFC5065] for route selection.
+and in {{RFC5065}} for route selection.
 
 If the number of AS numbers in the AS_PATH attribute is less than the
 number of AS numbers in the AS4_PATH attribute, then the AS4_PATH
@@ -6154,6 +6156,9 @@ To do and/or not done:
 - In AS_PATH error handling, distinguish between semantic and
   syntactic errors. This includes a normative change; see the
   GitHub issue for full details. (Issue #179)
+  
+- Reference RFC 5065 (Confederations) from LOCAL_PREF and MED,
+  in some cases where it modifies their handling. (Issue #180)
 
 - Any BGP message resets the hold timer, not just certain 
   types. This is nominally a normative change, but I believe in this
