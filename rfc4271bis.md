@@ -74,6 +74,7 @@ informative:
   RFC4272:
   RFC4456:
   RFC4486:
+  RFC4724:
   RFC4760:
   RFC5004:
   RFC5065:
@@ -89,6 +90,7 @@ informative:
   RFC7947:
   RFC7964:
   RFC8212:
+  RFC8538:
   RFC8654:
   RFC8950:
   RFC9003:
@@ -1322,7 +1324,8 @@ older implementations may not do so. Therefore, an implementation
 SHOULD NOT indefinitely defer processing that is awaiting receipt of
 an EoR Marker. An implementation MAY use implementation-specific
 mechanisms, such as timers, to ensure that such processing eventually
-proceeds.
+proceeds. ({{RFC8538}}, if used, makes a timer of this nature 
+mandatory.)
 
 ## KEEPALIVE Message Format {#keepalivefmt}
 
@@ -2169,15 +2172,6 @@ message.
 - Session reset: A fatal error. A NOTIFICATION is sent and the session
 terminated, as described in {{fatalerrors}}.
 
-- AFI/SAFI disable: This is a variant procedure of session reset,
-originally introduced in {{RFC4760}}. A BGP speaker that detects an
-error in a message for a given AFI/SAFI can optionally delete all the
-BGP routes received from that neighbor whose AFI/SAFI is the same as the
-one carried in the incorrect MP_REACH_NLRI or MP_UNREACH_NLRI attribute
-and thereafter ignore all the subsequent routes with that AFI/SAFI
-received over that session.  We refer to this as "disabling a
-particular AFI/SAFI" or "AFI/SAFI disable".
-
 - Treat-as-withdraw: In this approach, the UPDATE message containing the
 path attribute in question MUST be treated as though all contained
 routes had been withdrawn just as if they had been explicitly withdrawn
@@ -2372,7 +2366,7 @@ If the Length of Next Hop Network Address field of the MP_REACH_NLRI
 attribute is inconsistent with that which was expected, the attribute is
 considered malformed. Since the Next Hop field precedes the NLRI field
 in the attribute, it will not be possible to reliably locate the NLRI;
-thus, the "session reset" or "AFI/SAFI disable" approach MUST be used.
+thus, the "session reset" approach MUST be used.
 
 "That which was expected", while somewhat vague, is intended to
 encompass the Next Hop field encoding specified for the AFI/SAFI and is
@@ -2673,8 +2667,8 @@ resolution procedure:
 
 Unless allowed via configuration, a connection collision with an
 existing BGP connection that is in the Established state causes
-closing of the newly created connection.
-<!-- xxx this is modified by graceful restart -->
+closing of the newly created connection. ({{RFC4724}}, if used,
+modifies this.)
 
 Note that a connection collision cannot be detected with connections
 that are in Idle, Connect, or Active states.
@@ -2763,6 +2757,9 @@ Please refer to {{optionalevents}} for an explanation of the interaction
 between these optional session attributes and the events signaled to the
 state machine.  {{optsessattrs}} also provides a short overview of the
 different types of optional session attributes (flags or timers).
+
+Several optional extensions modify portions of the FSM behavior;
+notably, Graceful Restart ({{RFC4724}}, {{RFC8538}}).
 
 ## Events for the BGP FSM {#fsmevents}
 
@@ -3518,7 +3515,8 @@ BGP peer FSM will be shortened to BGP FSM.
 
 In this state, BGP FSM refuses all incoming BGP connections for this peer.  No resources are allocated to the peer.  In response to a ManualStart event (Event 1) or an AutomaticStart event (Event 3), the local system:
 
-- initializes all BGP resources for the peer connection,
+- initializes all BGP resources for the peer connection ({{RFC4724}}, if used,
+  modifies this),
 
 - sets ConnectRetryCounter to zero,
 
@@ -4461,7 +4459,8 @@ be ignored.
 
 In response to an indication that the TCP connection is
 successfully established (Event 16 or Event 17), the second
-connection SHALL be tracked until it sends an OPEN message.
+connection SHALL be tracked until it sends an OPEN message. 
+({{RFC4724}}, if used, modifies this.)
 
 If a valid OPEN message (BGPOpen (Event 19)) is received, and if
 the CollisionDetectEstablishedState optional session attribute is TRUE,
@@ -4490,7 +4489,7 @@ needs to be terminated, the local system:
 
 If the local system receives a NOTIFICATION message (Event 24 or
 Event 25) or a TcpConnectionFails (Event 18) from the underlying
-TCP, the local system:
+TCP, the local system ({{RFC4724}}, if used, modifies this):
 
 - sets the ConnectRetryTimer to zero,
 
@@ -6148,10 +6147,18 @@ To do and/or not done:
 
 ## Version 08
 
+- Reference RFC 4724 (Graceful Restart) from the points in the 
+  FSM that it modifies, and from the connection collision 
+  section. (Issue #15)
+  
 - Correct a minor bug in the definition of the AS_PATH aggregation 
   algorithm. (Issue #96)
   
 - Supply a definition for best path/bestpath. (Issue #135)
+
+- Remove the AFI/SAFI disable error handling strategy. This is a
+  normative change, but it appears to be a never-implemented feature.
+  (Issue #178)
 
 - In AS_PATH error handling, distinguish between semantic and
   syntactic errors. This includes a normative change; see the
