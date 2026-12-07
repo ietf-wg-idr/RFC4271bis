@@ -335,6 +335,17 @@ Route:
     document, the NLRI is an IP address prefix that identifies a set of
     destinations, and the path attributes describe a path to those
     destinations.
+    
+Routing Table:
+  : A database of routing information used by the local system for
+    packet forwarding (or for construction of the forwarding table) and
+    for next-hop resolution. The Routing Table may contain routes
+    learned from directly connected networks, static configuration, IGP
+    protocols, BGP, and other sources. Whether the BGP best path for a
+    destination is installed in the Routing Table, and whether it
+    overrides a route to the same destination installed by another
+    source, is a matter of local policy and is not specified in this
+    document. 
      
 RIB:
   : Routing Information Base.
@@ -598,26 +609,6 @@ implementation must maintain three separate copies of the routing
 information.  The choice of implementation (for example, 3 copies of
 the information vs 1 copy with pointers) is not constrained by the
 protocol.
-
-Routing information that the BGP speaker uses to forward packets (or
-to construct the forwarding table used for packet forwarding) is
-maintained in the Routing Table.  The Routing Table accumulates
-routes to directly connected networks, static routes, routes learned
-from the IGP protocols, and routes learned from BGP.  Whether a
-specific BGP route should be installed in the Routing Table, and
-whether a BGP route should override a route to the same destination
-installed by another source, is a local policy decision, and is not
-specified in this document.  In addition to actual packet forwarding,
-the Routing Table is used for resolution of the next-hop addresses
-specified in BGP updates (see {{nexthoprules}}).
-
-<!-- xxx I wonder if we should do work on the paragraph above, which
- has always been a little loosey-goosey -->
-<!-- xxx Or, with more words: The "Routing Table" paragraph predates
- widespread separation of protocol RIBs, system RIBs, and FIBs, and may
- eventually need modernization. Any rewrite should preserve the
- architectural boundary that route installation and route preference
- relative to non-BGP sources are local implementation decisions. -->
 
 # Protocol Invariants {#invariants}
 
@@ -6176,6 +6167,9 @@ To do and/or not done:
   algorithm. (Issue #96)
   
 - Supply a definition for best path/bestpath. (Issue #135)
+
+- Move Routing Table definition to Definitions section; also
+  tighten it up a bit. (Issue #172)
 
 - Several clarity/readability improvements. (Issue #174)
 
