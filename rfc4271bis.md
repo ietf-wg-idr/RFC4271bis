@@ -4612,15 +4612,10 @@ route, or (b) a value denoting that this route is ineligible to be
 installed in Loc-RIB and will be excluded from the next phase of
 route selection.
 
-The function that calculates the degree of preference for a given
-route SHALL NOT use any of the following as its inputs: the existence
-of other routes, the non-existence of other routes, or the path
-attributes of other routes.  
-<!-- xxx the sentence above is one I've had to insist on many
- times over the years. I want to put it in BLINK TEXT in its own
- major section or something; or anyway make it easier to find. 
- Breaking it out as its own paragraph helps; consider if there's 
- more to do. -->
+**Important**: The function that calculates the degree of preference for
+a given route SHALL NOT use any of the following as its inputs: the
+existence of other routes, the non-existence of other routes, or the
+path attributes of other routes.  
 
 Route selection then consists of the
 individual application of the degree of preference function to each
@@ -6213,6 +6208,10 @@ To do and/or not done:
   
 - Keepalive interval can be < 1 sec after jitter is applied and
   that's OK. (Issue #229)
+  
+- Emphasize that route preference calculation must be 
+  independent of other routes. This is often overlooked.
+  (Issue #233)
 
 # TCP Options that May Be Used with BGP {#tcpopts}
 
