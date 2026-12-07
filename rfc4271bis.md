@@ -958,17 +958,17 @@ instances is specific to the Capability Code and MUST be described in
 the document specifying the capability.
 
 The Capabilities Optional Parameter (OPEN Optional Parameter Type 2)
-SHOULD only be included in the OPEN message once.  If the BGP speaker
+MUST only be included in the OPEN message once.  If the BGP speaker
 wishes to include multiple capabilities in the OPEN message, it
-SHOULD do so as discussed above -- by listing all those capabilities
+MUST do so as discussed above -- by listing all those capabilities
 as TLVs within a single Capabilities Optional Parameter.  However,
-for backward compatibility, a BGP speaker MUST be prepared to receive
+for backward compatibility, a BGP speaker SHOULD be prepared to receive
 an OPEN message that contains multiple Capabilities Optional
 Parameters, each of which contains one or more capabilities TLVs.
-The set of capabilities should be processed in the same way in either
-case, whether it is enumerated within a single Capabilities Optional
-Parameter of the OPEN message or split across multiple Capabilities
-Optional Parameters. <!-- see Issue #159 about possibly cutting this -->
+The set of capabilities is processed in the same way in either case,
+whether it is enumerated within a single Capabilities Optional Parameter
+of the OPEN message or split across multiple Capabilities Optional
+Parameters. 
 
 #### 4-octet AS Number Capability {#as4byte}
 
@@ -6155,6 +6155,10 @@ To do and/or not done:
   algorithm. (Issue #96)
   
 - Supply a definition for best path/bestpath. (Issue #135)
+
+- Strengthen requirement for conformance to preferred capability
+  encoding to MUST; downgrade requirement for accepting non-preferred
+  encoding to SHOULD. This is a (minor) normative change. (Issue #159)
 
 - Move Routing Table definition to Definitions section; also
   tighten it up a bit. (Issue #172)
