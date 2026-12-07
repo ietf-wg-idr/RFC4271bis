@@ -4958,9 +4958,15 @@ MUST NOT be enabled by default.
    the cost of the path (interior distance) to the next hop of the route.
 
 * Remove from consideration all routes other than the route that
-   was advertised by the BGP speaker with the lowest BGP
-   Identifier value. ({{RFC5004}}, if used, modifies this rule.)
+  was advertised by the BGP speaker with the lowest BGP Identifier
+  value. If a route carries the ORIGINATOR_ID attribute ({{RFC4456}}),
+  it should be treated as the BGP Identifier of the BGP speaker that has
+  advertised the route. ({{RFC5004}}, if used, modifies this rule.)
 
+* Prefer a route with the shorter CLUSTER_LIST ({{RFC4456}}) length.  
+  The CLUSTER_LIST length is zero if a route does not carry the
+  CLUSTER_LIST attribute.
+  
 * Prefer the route received from the lowest peer address.
 {: tiebreak}
 
@@ -6160,6 +6166,11 @@ To do and/or not done:
 - Reference RFC 4724 (Graceful Restart) from the points in the 
   FSM that it modifies, and from the connection collision 
   section. (Issue #15)
+  
+- Add the tie-breakers from RFC 4456, Section 9. This has the 
+  effect of changing the lettered list -- CLUSTER_LIST length
+  is now item (g) and lowest peer address has become item (h).
+  (Issue #64)
   
 - Correct a minor bug in the definition of the AS_PATH aggregation 
   algorithm. (Issue #96)
