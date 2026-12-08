@@ -1063,8 +1063,8 @@ legacy encoding is not in use. The legacy encoding is documented in
 distinguished and parsed.
 
 The UPDATE message consists of the fixed-size BGP header followed by the
-legacy Withdrawn Routes field which MUST contain zeroes, and a set of
-path attributes, as shown below:
+legacy Withdrawn Routes Length field which MUST contain zeroes, and a
+set of path attributes, as shown below:
 
 ~~~~ aasvg
 +-----------------------------------------------------+
