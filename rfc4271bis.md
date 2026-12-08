@@ -334,7 +334,7 @@ Route:
     destinations.
     
 Routing Table:
-  : A database of routing information used by the local system for
+  : A database of routing information used by the local system for 
     packet forwarding (or for construction of the forwarding table) and
     for next-hop resolution. The Routing Table may contain routes
     learned from directly connected networks, static configuration, IGP
