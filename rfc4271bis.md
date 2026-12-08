@@ -1062,9 +1062,9 @@ legacy encoding is not in use. The legacy encoding is documented in
 {{nlrilegacy}}, including discussion of how the two encodings are
 distinguished and parsed.
 
-The UPDATE message consists of the fixed-size BGP header followed by a
-reserved field which MUST contain zeroes, and a set of path attributes,
-as shown below:
+The UPDATE message consists of the fixed-size BGP header followed by the
+legacy Withdrawn Routes field which MUST contain zeroes, and a set of
+path attributes, as shown below:
 
 ~~~~ aasvg
 +-----------------------------------------------------+
@@ -1091,6 +1091,9 @@ Path Attributes:
    every UPDATE message.  Each path attribute is a triple
    &lt;attribute type, attribute length, attribute value&gt; of variable
    length.
+   
+  : The Path Attributes field carries information associated with the 
+    advertised routes.
 
   : Attribute Type is a two-octet field that consists of the
    Attribute Flags octet, followed by the Attribute Type Code
@@ -1130,14 +1133,16 @@ MUST be set to 0.
 is the Extended Length bit.  It defines whether the Attribute
 Length is one octet (if set to 0) or two octets (if set to 1).
 
-> The lower-order four bits of the Attribute Flags octet are
+> The fifth high-order bit of the Attribute Flags is deprecated. 
+It MUST be zero when sent and MUST be ignored when received. 
+
+> The lower-order three bits of the Attribute Flags octet are
 unused.  They MUST be zero when sent and MUST be ignored when
-received. <!-- xxx should we document the "burned" bit (for an 
-early draft of RFC 7606) here? -->
+received. 
 
 > The Attribute Type Code octet contains the Attribute Type Code.
-Attribute types specified in this document are discussed in 
-{{pathattributes}}.
+Attribute types specified in this document, their formats and uses, are
+discussed in {{pathattributes}}.
 
 > If the Extended Length bit of the Attribute Flags octet is set
 to 0, the third octet of the Path Attribute contains the length
@@ -1150,115 +1155,6 @@ the length of the attribute data in octets.
 > The remaining octets of the Path Attribute represent the
 attribute value and are interpreted according to the Attribute
 Flags and the Attribute Type Code. 
-
-> The Attributes defined in this document and their values and 
-uses are as follows:
-
-> a) ORIGIN (Type Code 1):
- : ORIGIN is an attribute whose Optional bit is set to 0, whose
-   Transitive bit is set to 1, and whose Partial bit is set to 0. It
-   defines the origin of the path information.  The data octet can
-   assume the following values:
-
-|Value  |    Meaning                                          |
-|-------|-----------------------------------------------------|
-|  0    |  IGP - Network Layer Reachability Information is interior to the originating AS                  |
-|  1    |  EGP - see note below  |
-|  2    |  INCOMPLETE - Network Layer Reachability Information learned by some other means            |
-| 3-255 |  MUST NOT be sent |
-{: #origin_values title="ORIGIN Values"}
- 
- > EGP was originally defined as "Network Layer Reachability Information learned via the EGP protocol {{RFC904}}." EGP is classified as "Historic" and has not been in use in the Internet for many years. Therefore, this value now has no semantics other than "the value between IGP and INCOMPLETE."
- 
- > Usage of this attribute is defined in {{origin}}.
-
-> b) AS_PATH (Type Code 2):
- : AS_PATH is an attribute whose Optional bit is set to 0, whose
-   Transitive bit is set to 1, and whose Partial bit is set to 0. It is
-   composed of a sequence of AS path segments.  Each AS path segment is
-   represented by a triple <path segment type, path segment length, path
-   segment value>.
-
-> The path segment type is a 1-octet length field with the
-following values defined by this document (additional values
-are defined in {{RFC5065}}):
-
-|Value  |  Segment Type                                       |
-|-------|-----------------------------------------------------|
-| 1 (deprecated)    |    AS_SET (deprecated): unordered set of ASes a route in the UPDATE message has traversed                     |
-| 2     |    AS_SEQUENCE: ordered set of ASes a route in the UPDATE message has traversed                 |
-{: #aspath_segtypes title="AS_PATH Segment Type Values"}
-
-> The path segment length is a 1-octet length field,
-  containing the number of ASes (not the number of octets) in
-  the path segment value field.
-
-> The path segment value field contains one or more AS
-  numbers, each encoded as a 4-octet length field. 
-  (Unless backward compatibility procedures are in use;
-  see {{as2byte}} for details.)
-
-> Usage of this attribute is defined in {{aspath}}.
-
-c) NEXT_HOP (Type Code 3):
-
-: NEXT_HOP is an attribute whose Optional bit is set to 0, whose
-Transitive bit is set to 1, and whose Partial bit is set to 0.
-
-: This attribute is used only with the legacy IPv4 unicast route
-encoding described in {{nlrilegacy}}.
-
-d) MULTI_EXIT_DISC (MED) (Type Code 4):
-: This is an optional non-transitive attribute that is a four-octet
-unsigned integer.  The value of this attribute MAY be used by a BGP
-speaker's Decision Process to discriminate among multiple entry points
-to a neighboring autonomous system.
-
-: Considerations for the deployment of this attribute are 
-given in {{RFC7964}}.
-
-: Usage of this attribute is defined in {{med}}.
-
-e) LOCAL_PREF (Type Code 5):
-: LOCAL_PREF is an attribute whose Optional bit is set to 0, whose
-Transitive bit is set to 1, and whose Partial bit is set to 0. It is a
-four-octet unsigned integer.  A BGP speaker uses it to inform its other
-internal peers of the advertising speaker's degree of preference for an
-advertised route.
-
-: Usage of this attribute is defined in {{localpref}}.
-
-f) ATOMIC_AGGREGATE (Type Code 6): 
-   : ATOMIC_AGGREGATE is an attribute whose Optional bit is set to 0,
-   whose Transitive bit is set to 1, and whose Partial bit is set to 0.
-   It is of length 0.
-
-   : Usage of this attribute is defined in {{atomic}}.
-
-g) AGGREGATOR (Type Code 7): 
-   : AGGREGATOR is an optional transitive attribute of length 8.
-   The attribute contains the last AS number that formed the
-   aggregate route (encoded as 4 octets), followed by the BGP
-   Identifier of the BGP speaker that formed the aggregate route
-   (encoded as 4 octets). (Unless backward compatibility procedures are
-   in use; see {{as2byte}} for details.)
-
-   : Usage of this attribute is defined in {{aggregator}}.
-
-h) MP_REACH_NLRI (Type Code 14):
-  : MP_REACH_NLRI is an optional non-transitive attribute whose
-    length is variable. It is used to advertise one or more routes
-    together with their associated next-hop information when the legacy
-    encoding ({{nlrilegacy}}) is not in use.
- 
-  : Usage of this attribute is defined in {{mpreach}}.
- 
-i) MP_UNREACH_NLRI (Type Code 15):
-  : MP_UNREACH_NLRI is an optional non-transitive attribute whose
-    length is variable. It is used to withdraw one or more routes when
-    the legacy encoding ({{nlrilegacy}}) is not in use.
-
-  : Usage of this attribute is defined in {{mpunreach}}.
 
 The minimum length of the UPDATE message is 23 octets -- 19 octets for
 the fixed header + 2 octets for the legacy Withdrawn Routes Length field
@@ -1540,9 +1436,6 @@ This section discusses the path attributes of the UPDATE message.
 
 BGP implementations MUST recognize ORIGIN, AS_PATH, NEXT_HOP, 
 LOCAL_PREF, ATOMIC_AGGREGATE, MP_REACH_NLRI, and MP_UNREACH_NLRI.
-<!-- xxx I've moved NEXT_HOP to the {{nlrilegacy}} section. It 
- feels a little odd to reference it here, but moving it to the
- legacy section seems potentially worse. -->
 
 In addition to the attributes described in this document, a route MAY
 include one or more optional attributes.  It is not required or expected
@@ -1582,13 +1475,15 @@ message.
 ## Path Attribute Usage
 
 The usage of each BGP path attribute is described in the following
-clauses. Refer to {{paerrs}} for details regarding error handling
+subsections. Refer to {{paerrs}} for details regarding error handling
 when processing path attributes.
 
-### MP_REACH_NLRI {#mpreach}
+### MP_REACH_NLRI (Type Code 14) {#mpreach}
 
-The Multiprotocol Reachable NLRI, or MP_REACH_NLRI, attribute is used to
-advertise one or more NLRI and their corresponding next-hop information.
+The Multiprotocol Reachable NLRI, or MP_REACH_NLRI, attribute is an
+optional non-transitive attribute whose length is variable. It is used
+to advertise one or more NLRI and their corresponding next-hop
+information when the legacy encoding ({{nlrilegacy}}) is not in use.
   
 The attribute is encoded as shown below:
 
@@ -1774,10 +1669,12 @@ used as the immediate next-hop address for packet forwarding.
  ECMP. Leaving this alone for now, though; pulling ECMP into scope is
  a slippery slope. -->
 
-### MP_UNREACH_NLRI {#mpunreach}
+### MP_UNREACH_NLRI (Type Code 15) {#mpunreach}
 
-The Multiprotocol Unreachable NLRI, or MP_UNREACH_NLRI, attribute is
-used to withdraw one or more routes from service.
+The Multiprotocol Unreachable NLRI, or MP_UNREACH_NLRI, attribute is an
+optional non-transitive attribute whose length is variable. It is used
+to withdraw one or more routes when the legacy encoding ({{nlrilegacy}})
+is not in use.
 
 The attribute is encoded as shown below:
 
@@ -1832,17 +1729,56 @@ MP_UNREACH_NLRI attribute MUST NOT have a non-empty legacy encoding
 MP_UNREACH_NLRI MUST be the first path attribute encoded in any
 UPDATE message in which it is present.
 
-### ORIGIN {#origin}
+### ORIGIN (Type Code 1) {#origin}
 
+ORIGIN is an attribute whose Optional bit is 0, Transitive bit is 1, and
+Partial bit is 0.  The data octet can assume the following values:
+
+|Value  |    Meaning                                          |
+|-------|-----------------------------------------------------|
+|  0    |  IGP - Network Layer Reachability Information is interior to the originating AS                  |
+|  1    |  EGP - see note below  |
+|  2    |  INCOMPLETE - Network Layer Reachability Information learned by some other means            |
+| 3-255 |  MUST NOT be sent |
+{: #origin_values title="ORIGIN Values"}
+ 
+Note: EGP was originally defined as "Network Layer Reachability
+Information learned via the EGP protocol {{RFC904}}." EGP is classified
+as "Historic" and has not been in use in the Internet for many years.
+Therefore, this value now has no semantics other than "the value between
+IGP and INCOMPLETE."
+ 
 ORIGIN MUST be included with every update that advertises a
 route.  The ORIGIN attribute is generated by the speaker that originates
 the associated routing information.  <!-- Its value SHOULD NOT be changed by
 any other speaker. -->
 
-An ORIGIN value not equal to one of the defined values (0, 1, or 2,
-listed in {{origin_values}}) MUST NOT be sent.
+An ORIGIN value not equal to one of the values defined above MUST NOT be
+sent.
 
-### AS_PATH {#aspath}
+### AS_PATH (Type Code 2) {#aspath}
+
+AS_PATH is an attribute whose Optional bit is 0, Transitive bit is 1,
+and Partial bit is 0. It is composed of a sequence of AS path segments. 
+Each AS path segment is represented by a triple <path segment type, path
+segment length, path segment value>.
+
+The path segment type is a 1-octet length field with the following
+values defined by this document (additional values are defined in
+{{RFC5065}}):
+
+|Value  |  Segment Type                                       |
+|-------|-----------------------------------------------------|
+| 1 (deprecated)    |    AS_SET (deprecated): unordered set of ASes a route in the UPDATE message has traversed                     |
+| 2     |    AS_SEQUENCE: ordered set of ASes a route in the UPDATE message has traversed                 |
+{: #aspath_segtypes title="AS_PATH Segment Type Values"}
+
+The path segment length is a 1-octet length field, containing the number
+of ASes (not the number of octets) in the path segment value field.
+
+The path segment value field contains one or more AS numbers, each
+encoded as a 4-octet length field. (Unless backward compatibility
+procedures are in use; see {{as2byte}} for details.)
 
 AS_PATH MUST be included with every update that advertises a route. 
 This attribute identifies the autonomous systems through which the route
@@ -1903,21 +1839,21 @@ The AS number 0 MUST NOT be added to the AS_PATH; see {{own-asn}}. The
 advertised AS_PATH MUST NOT contain an AS_SET unless AS_SET propagation 
 has been enabled by local configuration.
 
-###  NEXT_HOP
+###  NEXT_HOP (Type Code 3)
 
 The NEXT_HOP attribute is only used with the legacy IPv4 encoding;
 see {{legacynexthop}}.
 
-###  MULTI_EXIT_DISC (MED) {#med}
+###  MULTI_EXIT_DISC (MED) (Type Code 4) {#med}
 
-The MULTI_EXIT_DISC is an optional non-transitive attribute that is
-intended to be used on external (inter-AS) links to discriminate
-among multiple exit points to reach the same neighboring AS.  The
-value of the MULTI_EXIT_DISC attribute is a four-octet unsigned
-number, called a metric.  All other factors being equal, the exit
-point with the lower metric is preferred.  If received over
-EBGP, the MULTI_EXIT_DISC attribute MAY be propagated over IBGP to
-other BGP speakers within the same AS (see also {{phase2tiebreak}}).  The
+The MULTI_EXIT_DISC is an optional non-transitive attribute that is a
+four-octet unsigned integer.  It may be used on external (inter-AS)
+links to discriminate among multiple exit points to reach the same
+neighboring AS.  The value of the MULTI_EXIT_DISC attribute is a
+four-octet unsigned number, called a metric.  All other factors being
+equal, the exit point with the lower metric is preferred.  If received
+over EBGP, the MULTI_EXIT_DISC attribute MAY be propagated over IBGP to
+other BGP speakers within the same AS (see also {{phase2tiebreak}}). The
 MULTI_EXIT_DISC attribute received from a neighboring AS MUST NOT be
 propagated to other neighboring ASes. ({{RFC5065}}, if used, modifies
 this.)
@@ -1938,10 +1874,18 @@ prior to determining the degree of preference of the route and prior
 to performing route selection (Decision Process phases 1 and 2).  See
 {{phase2tiebreak}} for necessary restrictions on this.
 
-###  LOCAL_PREF {#localpref}
+Considerations for the deployment of this attribute are given in
+{{RFC7964}}.
+
+###  LOCAL_PREF (Type Code 5) {#localpref}
+
+LOCAL_PREF is an attribute whose Optional bit is 0, Transitive bit is 1,
+and Partial bit is 0. It is a four-octet unsigned integer. A BGP speaker
+uses it to inform its internal peers of the advertising speaker's degree
+of preference for an advertised route.
 
 LOCAL_PREF SHALL be included in every UPDATE message that advertises a
-route that a given BGP speaker sends to other internal peers. 
+route that a given BGP speaker sends to its internal peers. 
 A BGP speaker SHALL calculate the degree of preference for each external
 route based on the locally-configured policy, and include the degree of
 preference when advertising a route to its internal peers.  The higher
@@ -1953,11 +1897,14 @@ A BGP speaker MUST NOT include this attribute in UPDATE messages it
 sends to external peers, except in the case of BGP Confederations
 {{?RFC5065}}.  
 
-### ATOMIC_AGGREGATE {#atomic}
+### ATOMIC_AGGREGATE (Type Code 6) {#atomic}
 
 <!-- xxx Aggregation behavior is currently specified both here and
 in "Aggregating Routing Information". Consider restructuring so
 that normative aggregation requirements appear in only one place. -->
+
+ATOMIC_AGGREGATE is an attribute whose Optional bit is 0, Transitive bit
+is 1, and Partial bit is 0. It is of length 0.
 
 When a BGP speaker aggregates several routes for the purpose of
 advertisement to a particular peer, the AS_PATH of the aggregated route
@@ -1983,12 +1930,16 @@ destinations, as specified in the NLRI of the route, while having the
 loop-free property, may not be the path specified in the AS_PATH
 attribute of the route.
 
-###  AGGREGATOR {#aggregator}
+###  AGGREGATOR (Type Code 7) {#aggregator}
 
-AGGREGATOR is an optional transitive attribute, which MAY be included in
-updates that are formed by aggregation (see {{aggregating}}).  A BGP
-speaker that performs route aggregation MAY add the AGGREGATOR
-attribute, which SHALL contain its own AS number and BGP Identifier.
+AGGREGATOR is an optional transitive attribute of length 8. It contains
+the last AS number that formed the aggregate route (encoded as 4
+octets), followed by the BGP Identifier of the BGP speaker that formed
+the aggregate route (encoded as 4 octets).
+
+Its use is further detailed in {{aggregating}}.  When a BGP speaker adds
+the AGGREGATOR attribute, it SHALL contain its own AS number and BGP
+Identifier.
 
 (The format of this attribute is different if backward compatibility
 procedures are in use; see {{as2byte}} for details.)
@@ -6161,6 +6112,7 @@ To do and/or not done:
   or even be deleted as the document progresses. Removed the
   long-standing recommendation that ORIGIN values not be modified by
   transit speakers. This is a normative change. (Issue #105)
+  (Issue #261)
   
 - Supply a definition for best path/bestpath. (Issue #135)
 
@@ -6221,6 +6173,16 @@ To do and/or not done:
 - Emphasize that route preference calculation must be 
   independent of other routes. This is often overlooked.
   (Issue #233)
+  
+- Consolidated path attribute definitions into the Path Attributes
+  section, removing them from the Update format section. Previously,
+  they were split across the two. This is not a normative change,
+  but it is a relatively large part of the diff. (Issue #169)
+  (Issue #257)
+  
+- Clean up naming of (legacy) Withdrawn Routes field (Issue #259)
+  
+- Clean up listing flag bit 4 as deprecated. (Issue #260)
 
 # TCP Options that May Be Used with BGP {#tcpopts}
 
@@ -6511,7 +6473,7 @@ etc
 
 # Notes
 
-## On the ORIGIN Path Attribute
+## On the ORIGIN Path Attribute {#origin_notes}
 
 The ORIGIN attribute's original purpose related to the insertion of BGP
 into an Internet that was routed using the EGP protocol and various
