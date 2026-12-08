@@ -1,7 +1,7 @@
 ---
 title: "A Border Gateway Protocol 4 (BGP-4)"
 abbrev: BGP-4
-docname: draft-ietf-idr-bgp4-rfc4271bis-08
+docname: draft-ietf-idr-bgp4-rfc4271bis-09
 category: std
 date: 2026
 
@@ -6183,6 +6183,8 @@ To do and/or not done:
 - Clean up naming of (legacy) Withdrawn Routes field (Issue #259)
   
 - Clean up listing flag bit 4 as deprecated. (Issue #260)
+
+## Version 09
 
 # TCP Options that May Be Used with BGP {#tcpopts}
 
