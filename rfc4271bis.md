@@ -2433,7 +2433,7 @@ the BGP connection is closed.
 
 ## Send Hold Timer Expired Error Handling {#sendholdtimerexperr}
 
-If the SendHoldTimer {{timers}} expires, then a NOTIFICATION message
+If the SendHoldTimer ({{timers}}) expires, then a NOTIFICATION message
 with the "Send Hold Timer Expired" Error Code MAY be sent and the BGP
 connection MUST be closed. Additionally, an error MUST be logged in the
 local system, indicating the "Send Hold Timer Expired" Error Code.
