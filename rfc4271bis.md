@@ -166,6 +166,12 @@ forwards a packet based solely on the destination address carried in the IP
 header of the packet.  This, in turn, reflects the set of policy decisions
 that can (and cannot) be enforced using BGP.  BGP can support only those
 policies conforming to the destination-based forwarding paradigm.
+<!-- xxx while true, the above paragraph is of its time. As I dimly recall,
+ in its pre-BGP days the IDR WG was interested in all kinds of policy 
+ routing thingies that came to naught; "IDPR" for instance. I think this
+ paragraph is probably a disclaimer that says "BGP doesn't do everything,
+ and that's OK" as a way of not getting the then-IDR drama stuck to it.
+ That drama is long gone, perhaps we don't need this para any more. -->
 
 This document also assumes a hop-by-hop forwarding paradigm. When other
 forwarding paradigms are used (notably, tunneling or source routing),
@@ -362,8 +368,7 @@ Unrecognized:
 
 # Roadmap
 
-TODO: This section is a work in progress. It's intended to become the
-roadmap mentioned in GitHub issue #58.
+<!-- xxx this section is known to be unfinished. -->
 
 This document is the keystone in the Internet Standard TBD_STD_NUMBER,
 but that Internet Standard includes other documents as well. The reader
@@ -412,6 +417,8 @@ information, see {{?RFC1772}}, {{?RFC1930}}, {{?RFC1997}}, and {{?RFC2858}}.
 This edition of the BGP-4 specification builds on its predecessor,
 {{RFC4271}}, and incorporates vital extensions that are necessary for
 operation in the current Internet.
+<!-- xxx the "more bgp-related information" list is dated and 
+ incomplete. -->
 
 The primary function of a BGP-speaking system is to exchange network
 reachability information with other BGP systems.  This network
@@ -487,6 +494,7 @@ connections, a BGP speaker SHOULD either (a) retain the current
 version of the routes advertised to it by all of its peers for the
 duration of the connection, or (b) make use of the Route Refresh
 extension {{?RFC2918}}.
+<!-- xxx this might be the place to mention state compression -->
 
 Messages are sent periodically to ensure that the
 connection is live.  If the session is otherwise quiet, the KEEPALIVE
@@ -560,6 +568,7 @@ previously advertised route is no longer available for use:
 * the BGP speaker connection can be closed, which implicitly
    removes all routes the pair of speakers had advertised to each
    other from service.
+   <!-- xxx modified by GR -->
 
 Changing the attribute(s) of a route is accomplished by advertising a
 replacement route.  The replacement route carries new (changed)
@@ -626,6 +635,7 @@ The value AS_TRANS is used in backward compatibility procedures
 involving 2-octet Autonomous System number encodings. IANA has
 registered the value 23456 for AS_TRANS in its registry "Autonomous System
 (AS) Numbers".
+<!-- xxx xref -->
 
 <!-- other candidates:
 
@@ -641,7 +651,7 @@ This section describes message formats used by BGP.
 
 BGP messages are sent over TCP connections.  A message is processed only
 after it is entirely received.  The maximum message size is 4,096 octets
-(although {{RFC8654}}, if used, modifies the maximum for message types
+(although {{RFC8654}}, if used, increases the maximum for message types
 other than OPEN and KEEPALIVE).  All implementations are required to
 support this maximum message size.  The smallest message that may be
 sent consists of a BGP header without a data portion (19 octets).
@@ -684,7 +694,7 @@ Length:
     depending on the message type.  "Padding" of extra data after
     the message is not allowed.  Therefore, the Length field MUST
     have the smallest value required, given the rest of the
-    message. ({{RFC8654}}, if used, modifies the maximum for 
+    message. ({{RFC8654}}, if used, increases the maximum for 
     message types other than OPEN and KEEPALIVE.)
 
 Type:
@@ -696,7 +706,7 @@ Type:
     3. NOTIFICATION
     4. KEEPALIVE
 
-  : {{RFC2918}} defines one more type code.
+  : {{RFC2918}} defines one more type code, ROUTE-REFRESH.
 
 
 ##  OPEN Message Format {#openfmt}
@@ -1061,6 +1071,8 @@ backward compatibility. The following description applies when the
 legacy encoding is not in use. The legacy encoding is documented in
 {{nlrilegacy}}, including discussion of how the two encodings are
 distinguished and parsed.
+<!-- xxx consider "description in this section" rather than
+ "following description" -->
 
 The UPDATE message consists of the fixed-size BGP header followed by the
 legacy Withdrawn Routes Length field which MUST contain zeroes, and a
@@ -1143,6 +1155,8 @@ received.
 > The Attribute Type Code octet contains the Attribute Type Code.
 Attribute types specified in this document, their formats and uses, are
 discussed in {{pathattributes}}.
+<!-- xxx consider rewriting "contains the Attribute Type Code" as
+ "indicates the attribute's type." -->
 
 > If the Extended Length bit of the Attribute Flags octet is set
 to 0, the third octet of the Path Attribute contains the length
@@ -1168,7 +1182,7 @@ An UPDATE message can withdraw multiple routes from service by listing
 their NLRI in the MP_UNREACH_NLRI attribute.
 
 #### Receiver Robustness {#robustness}
- 
+
 Although implementations are required to obey the restrictions on
 combining route advertisements and withdrawals, and on mixing the
 legacy and MP-BGP NLRI encodings specified in this document, older
@@ -1206,7 +1220,7 @@ update for a given <AFI, SAFI>.
 Even though transmission of the End-of-RIB Marker is mandatory, some
 older implementations may not do so. Therefore, an implementation
 SHOULD NOT indefinitely defer processing that is awaiting receipt of
-an EoR Marker. An implementation MAY use implementation-specific
+an EoR. An implementation MAY use implementation-specific
 mechanisms, such as timers, to ensure that such processing eventually
 proceeds. ({{RFC8538}}, if used, makes a timer of this nature 
 mandatory.)
@@ -1392,6 +1406,7 @@ The use and meaning of these fields are as follows:
    Note that the value of trailing bits is irrelevant. Trailing bits
    MUST be set to zero on transmission and MUST be disregarded on
    receipt.
+   <!-- xxx the "irrelevant" sentence is redundant. cut it. -->
    
 These 2-tuples are sometimes referred to as "prefixes". When used this
 way, "prefix" means the entire 2-tuple, both the Length field and the
@@ -1452,6 +1467,9 @@ to other BGP peers and the Partial bit in the Attribute Flags octet is
 set to 1 by some previous AS, it MUST NOT be set back to 0 by the
 current AS.  Unrecognized optional non-transitive attributes MUST be
 quietly ignored and not passed to other BGP peers.
+<!-- xxx "by some previous AS" isn't quite accurate. It could have been
+ a router within our own AS. Perhaps, "... if the attribute was received
+ with its Partial bit set to 1" or similar. -->
 
 Optional transitive attributes MAY be attached to the route by the
 originator or by any other BGP speaker in the path.  The rules for
@@ -1467,6 +1485,8 @@ the UPDATE message in ascending order of attribute type, except that
 the MP_REACH_NLRI or MP_UNREACH_NLRI, if present, MUST be first.  The
 receiver of an UPDATE message MUST be prepared to handle path
 attributes within UPDATE messages that are out of order.
+<!-- xxx there's some grammatical oopsie above. Better to delete
+ "within UPDATE messages" -->
 
 The same attribute (attribute with the same type) MUST NOT appear more
 than once within the Path Attributes field of a particular UPDATE
@@ -1529,6 +1549,9 @@ Subsequent Address Family Identifier (SAFI):
      Hop is allowed to be from more than one Network Layer protocol, the
      encoding of the Next Hop MUST provide a way to determine its
      Network Layer protocol.
+     
+     <!-- xxx it would be nice to factor out the redundant text from 
+      afi and safi -->
 
 Length of Next Hop Network Address:
    : A 1-octet field whose value expresses the length of the "Network
@@ -1601,6 +1624,7 @@ carry next-hop information.
    is reachable for the speaker is the internal peer's address, then the
    BGP speaker SHOULD use its own address for the next hop (the address
    of the interface that is used to reach the peer).
+   <!-- xxx probably "for the NH" -->
 
 2. When sending a message to an external peer, X, and the peer is
    one network layer hop away from the speaker:
@@ -1704,6 +1728,7 @@ Subsequent Address Family Identifier (SAFI):
 : This field in combination with the Address Family Identifier
  field identifies the semantics of Withdrawn Routes Network
  Layer Reachability Information carried in the attribute.
+ <!-- xxx why aren't we also referencing the iana safi reg? -->
 
 Withdrawn Routes Network Layer Reachability Information:
  : A variable-length field that contains the NLRI being withdrawn.
@@ -1991,7 +2016,7 @@ be set to Connection Not Synchronized.
 If at least one of the following is true:
 
 - if the Length field of the message header is less than 19 or
-  greater than 4,096 (the upper limit is modified by {{RFC8654}}, if
+  greater than 4,096 (the upper limit is increased by {{RFC8654}}, if
   used), or
 
 - if the Length field of an OPEN message is less than the minimum
@@ -2005,7 +2030,13 @@ If at least one of the following is true:
 
 - if the Length field of a NOTIFICATION message is less than the
   minimum length of the NOTIFICATION message,
-
+  <!-- xxx - or, if the Length field of a message specified in another
+   document and supported by the BGP speaker is less than its 
+   specified minimum length. -->
+  <!-- xxx also, does anyone REALLY send a NOTIFICATION in response
+   to a NOTIFICATION? How? make that an xref to the
+   NOTIFICATION Message Error Handling section -->
+   
 then the Error Subcode MUST be set to Bad Message Length.  The Data
 field MUST contain the erroneous Length field.
 
@@ -2049,7 +2080,7 @@ message is from an internal peer, then the Error Subcode is set to
 
 If one of the Optional Parameters in the OPEN message is not
 recognized, then the Error Subcode MUST be set to Unsupported
-Optional Parameters. Note that a peer that does not support the
+Optional Parameter. Note that a peer that does not support the
 extended OPEN format defined in this specification ({{openfmt-ext}}) would
 send such an error in response to receipt of an OPEN message that uses
 the extended format.
@@ -2080,6 +2111,8 @@ automatically.
 For example, a BGP speaker may need to terminate peering if it
 established peering to exchange IPv6 routes and determines that its peer
 does not support Multiprotocol Extensions for BGP-4 {{RFC4760}}.
+<!-- xxx the xref to 4760 is out of date -- it should be an internal
+ section ref -->
 
 If the BGP speaker receives from its peer a capability that it does not
 itself support or recognize, it MUST ignore that capability.  In
@@ -2104,7 +2137,7 @@ by default.
 
 ### Error-Handling Approaches {#errapproaches}
 
-In this document, we refer to four different approaches to handle path
+In this document, we refer to three different approaches to handle path
 attribute errors.  They are as follows (listed in order, from the one with
 the "strongest" action to the one with the "weakest" action). Actions
 other than "session reset" apply only to errors found in an UPDATE
@@ -2145,11 +2178,11 @@ when beginning to parse the attribute.  That is, this case exists if
 there remains unconsumed data in the path attributes but yet
 insufficient data to encode a single minimum- sized path attribute.
 
-In either of these cases, an error condition exists and the "treat-
-as-withdraw" approach MUST be used (unless some other, more severe error
-is encountered dictating a stronger approach), and the Total Attribute
-Length MUST be relied upon to enable the beginning of the NLRI field to
-be located.
+In either of these cases, an error condition exists and the 
+"treat-as-withdraw" approach MUST be used (unless some other, more
+severe error is encountered dictating a stronger approach), and the
+Total Attribute Length MUST be relied upon to enable the beginning of
+the NLRI field to be located.
 
 For all path attributes other than those specified as having an
 attribute length that may be zero, it SHALL be considered a syntax error <!-- xxx is this needed? as clear as possible? -->
@@ -2264,6 +2297,8 @@ Flags conflicts with their specified values, then the attribute MUST be
 treated as malformed and the "treat-as-withdraw" approach used, unless
 the specification for the attribute mandates different handling for
 incorrect Attribute Flags.
+<!-- xxx this is a sudden transition -- we were talking about the
+ header, now we're talking about the attributes -->
 
 If any attribute is received with its Optional bit clear, but is not
 recognized, the "treat-as-withdraw" approach MUST be used.
@@ -2281,7 +2316,7 @@ or unrecognized) appears more than once in an UPDATE message, then all
 the occurrences of the attribute other than the first one SHALL be
 discarded and the UPDATE message will continue to be processed.
 
-Any NLRI carried in the UPDATE message is checked for syntactic validity
+Any NLRI carried in the UPDATE message is checked for syntactic correctness
 per {{nlrisyntax}}.  If syntactic incorrectness is found, then a
 NOTIFICATION message MUST be sent with the Error Subcode Invalid Network
 Field. 
@@ -2408,7 +2443,9 @@ been exchanged with the peer).
 
 - Its length is not 8 (when the 4-octet AS Number Capability has been
 exchanged with the peer).
-
+<!-- xxx should the above two be written in terms of backward compat
+ procedures instead? -->
+ 
 - The AS number it conveys is equal to 0.
 
 An UPDATE message with a malformed AGGREGATOR attribute SHALL be handled
@@ -2430,6 +2467,8 @@ If a system does not receive at least one BGP message within the period
 specified in the Hold Time field of the OPEN message, then the
 NOTIFICATION message with the Hold Timer Expired Error Code is sent and
 the BGP connection is closed.
+<!-- xxx it's not exactly "within the period specified in the OPEN",
+ though, is it? It's the negotiated period, which is min(both OPENs) -->
 
 ## Send Hold Timer Expired Error Handling {#sendholdtimerexperr}
 
@@ -2554,6 +2593,8 @@ consecutive automatic retries.  Once this bound is reached, the
 implementation would stop re-trying any BGP connections until some
 administrative intervention, i.e., set the AllowAutomaticStart
 attribute ({{fsm}}) to FALSE.
+<!-- xxx this para is generally awkwardly phrased; also, I question 
+ if the i.e. should be e.g. -->
 
 ## BGP Connection Collision Detection {#collision}
 
@@ -4506,6 +4547,7 @@ system:
 - changes its state to Idle.
 
 # UPDATE Message Handling {#updatemsg}
+<!-- xxx this title really undersells what this section is doing -->
 
 An UPDATE message may be received only in the Established state.
 Receiving an UPDATE message in any other state is an error.  When an
@@ -4533,6 +4575,11 @@ the Adj-RIB-In, then the new route SHALL replace the older route in the
 Adj-RIB-In, thus implicitly withdrawing the older route from service.
 Otherwise, if the Adj-RIB-In has no such older route, the new route
 SHALL be placed in the Adj-RIB-In.
+<!-- xxx "associated with the same BGP session". If we say Adj-RIB-In
+ is per-session (and maybe we need to make this clearer if so), then 
+ these words are redundant. If wanted, the reader could still get a 
+ gentle reminder through something like "... associated with the session's
+ Adj-RIB-In" -->
 
 Once the BGP speaker updates the Adj-RIB-In, the speaker SHALL run
 its Decision Process.
@@ -4545,6 +4592,14 @@ the routes stored in its Adj-RIBs-In.  The output of the Decision
 Process is the set of routes that will be advertised to peers; the
 selected routes will be stored in the local speaker's Adj-RIBs-Out,
 according to policy.
+<!-- xxx "for subsequent advertisement". First, it's not guaranteed
+ they'll be advertised. Second, they aren't only used as input to 
+ the Adj-RIB-Out (advertisement) but also to the Routing Table -> FIB -->
+<!-- xxx I think the whole para needs a rewrite. -->
+<!-- xxx Well, I guess taken in total, the Decision Process *does*
+ do that, actually. But that's just *an* output, there's at least 
+ one other output, which is export to the Routing Table. 
+ ("selection of routes to be used locally by the speaker") -->
 
 The BGP Decision Process described here is conceptual, and does not
 have to be implemented precisely as described, as long as the
@@ -4572,6 +4627,8 @@ The Decision Process operates on routes contained in the Adj-RIBs-In,
 and is responsible for:
 
 - selection of routes to be used locally by the speaker
+<!-- xxx alternatively, installed in the Routing Table. In any
+ case, "used locally" is a little vague. -->
 
 - selection of routes to be advertised to other BGP peers
 
@@ -4593,6 +4650,8 @@ triggered by a different event:
   responsible for choosing the best route out of all those available for
   each distinct NLRI, and for installing each chosen route into the
   Loc-RIB. 
+  <!-- xxx implicit but not said, the selection is run across all
+   the Adj-RIBs-In -->
   
   The route chosen for installation into the Loc-RIB is sometimes
   referred to as the "best path" for that NLRI.
@@ -4601,6 +4660,8 @@ triggered by a different event:
    responsible for disseminating routes in the Loc-RIB to each peer,
    according to local policy. Route aggregation can optionally be
    performed within this phase.
+   
+<!-- xxx we forgot (?) to say when we update the Routing Table -->
 
 ### Phase 1: Calculation of Degree of Preference {#phase1}
 
