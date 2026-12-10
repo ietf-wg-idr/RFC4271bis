@@ -4716,6 +4716,7 @@ If the AS_PATH attribute of a BGP route contains an AS loop, the BGP
 route should be excluded from the Phase 2 decision function.  AS loop
 detection is done by scanning the full AS path (as specified in the
 AS_PATH attribute), and checking that the autonomous system number of
+<!-- xxx represented, not specified -->
 the local system does not appear in the AS path.  Operations of a BGP
 speaker that is configured to accept routes with its own autonomous
 system number in the AS path are outside the scope of this document.
