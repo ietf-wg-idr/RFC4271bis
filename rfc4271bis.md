@@ -545,9 +545,9 @@ Routes are advertised between BGP speakers in UPDATE messages.
 Multiple routes that have the same path attributes can be advertised
 in a single UPDATE message.
 
-Routes are stored in the Routing Information Bases (RIBs): namely,
-the Adj-RIBs-In, the Loc-RIB, and the Adj-RIBs-Out, as described in
-{{rib}}.
+Routes are stored in the Routing Information Bases (RIBs): namely, the
+Adj-RIBs-In, the Loc-RIB, the Candidate-RIB-Out, and the Adj-RIBs-Out,
+as described in {{rib}}.
 
 If a BGP speaker chooses to re-advertise a route learned from a peer, it
 may modify its path attributes before advertising the resulting route to
@@ -564,6 +564,7 @@ previously advertised route is no longer available for use:
   longer available for use,
 
 * a replacement route with the same NLRI can be advertised, or
+<!-- xxx s/same/matching/ -->
 
 * the BGP speaker connection can be closed, which implicitly
    removes all routes the pair of speakers had advertised to each
@@ -573,11 +574,12 @@ previously advertised route is no longer available for use:
 Changing the attribute(s) of a route is accomplished by advertising a
 replacement route.  The replacement route carries new (changed)
 attributes and has the same NLRI as the original route.
+<!-- xxx s/same/matching/ --> 
 
 ## Routing Information Base {#rib}
 
 The Routing Information Base (RIB) within a BGP speaker consists of
-three distinct parts:
+four distinct parts:
 
 {:ribparts: counter="ribparts" style="format %c)"}
 
@@ -593,24 +595,30 @@ three distinct parts:
    The Loc-RIB contains the routes selected by the local BGP speaker's
    Decision Process from the routing information contained in its
    Adj-RIBs-In, with local policy applied as part of the selection.
-   These are the routes that will be used by the local BGP speaker. The
-   next-hop information associated with each route must be resolvable
-   via the local BGP speaker's Routing Table.
+   These are the routes that are available for installation into the
+   Routing Table and into Candidate-RIB-Out. The next-hop information
+   associated with each route is required to be resolvable as described
+   in {{nexthoprules}}.
+
+* Candidate-RIB-Out:
+   Candidate-RIB-Out is the collection of routes available for
+   advertisement to peers if permitted by local policy. It can be
+   populated from the Loc-RIB, as well as from other, non-BGP,
+   protocols.
 
 * Adj-RIBs-Out: 
-   Each Adj-RIB-Out stores information the local BGP
-   speaker selected for advertisement to a given peer.  The routing
-   information stored in the Adj-RIBs-Out will be carried in the
-   local BGP speaker's UPDATE messages and advertised to its
-   peers.
+   Each Adj-RIB-Out stores information the local BGP speaker selected
+   for advertisement to a given peer.  The routing information stored in
+   the Adj-RIBs-Out will be carried in the local BGP speaker's UPDATE
+   messages and advertised to its peers.
 {: ribparts}
 
 Although the conceptual model distinguishes between Adj-RIBs-In,
-Loc-RIB, and Adj-RIBs-Out, this neither implies nor requires that an
-implementation must maintain three separate copies of the routing
-information.  The choice of implementation (for example, 3 copies of
-the information vs 1 copy with pointers) is not constrained by the
-protocol.
+Loc-RIB, Candidate-RIB-Out, and Adj-RIBs-Out, this neither implies nor
+requires that an implementation must maintain four separate copies of
+the routing information.  The choice of implementation (for example, 4
+copies of the information vs 1 copy with pointers) is not constrained by
+the protocol.
 
 # Protocol Invariants {#invariants}
 
@@ -2111,7 +2119,7 @@ automatically.
 For example, a BGP speaker may need to terminate peering if it
 established peering to exchange IPv6 routes and determines that its peer
 does not support Multiprotocol Extensions for BGP-4 {{RFC4760}}.
-<!-- xxx the xref to 4760 is out of date -- it should be an internal
+<!-- xxx the xref to 4760 is out of date - it should be an internal
  section ref -->
 
 If the BGP speaker receives from its peer a capability that it does not
@@ -2297,7 +2305,7 @@ Flags conflicts with their specified values, then the attribute MUST be
 treated as malformed and the "treat-as-withdraw" approach used, unless
 the specification for the attribute mandates different handling for
 incorrect Attribute Flags.
-<!-- xxx this is a sudden transition -- we were talking about the
+<!-- xxx this is a sudden transition - we were talking about the
  header, now we're talking about the attributes -->
 
 If any attribute is received with its Optional bit clear, but is not
@@ -4548,6 +4556,7 @@ system:
 
 # UPDATE Message Handling {#updatemsg}
 <!-- xxx this title really undersells what this section is doing -->
+<!-- xxx consider "BGP Route Processing". -->
 
 An UPDATE message may be received only in the Established state.
 Receiving an UPDATE message in any other state is an error.  When an
@@ -4668,6 +4677,7 @@ triggered by a different event:
 The Phase 1 decision function is invoked whenever the local BGP speaker
 receives, from a peer, an UPDATE message that advertises or withdraws
 routes.
+<!-- xxx where else would it receive the UPDATE from? -->
 
 The Phase 1 decision function is a separate process, which completes
 when it has no further work to do.
@@ -4691,6 +4701,9 @@ policy information.  If the return value indicates the route is
 ineligible, the route MUST NOT serve as an input to the next phase
 of route selection; otherwise, the return value MUST be used as
 the LOCAL_PREF value in any propagation of the route into IBGP.
+<!-- xxx I question whether this is really the set of operations
+ done by current implementations. I guess it might be, but it
+ sounds very state-of-the-art 1993 to me. -->
 
 > The exact nature of this policy information and the computation
 involved is a local matter.
@@ -4711,6 +4724,12 @@ If the next-hop information associated with a route ({{nexthoprules}})
 is not resolvable, or would become unresolvable if the route were
 installed in the Routing Table, the route MUST be excluded from the
 Phase 2 decision function.
+<!-- xxx here's the first mention of the routing table. Also, the
+ "or would ... if" language is gloriously vague. 
+ No, really, it's the very first occurrence of the string "routing
+ table" in the document. It just appears without fanfare or 
+ definition. -->
+ (Resolvability is detailed in the following subsection.)
 
 If the AS_PATH attribute of a BGP route contains an AS loop, the BGP
 route should be excluded from the Phase 2 decision function.  AS loop
@@ -4737,20 +4756,31 @@ local BGP speaker identifies the route that:
 
 * is selected as a result of the Phase 2 tie breaking rules
    specified in {{phase2tiebreak}}.
+<!-- xxx this is basically where the first block in my diagram 
+ appears, the one I called "Loc-RIB (In)". I don't think any 
+ change in nomenclature is needed here. -->
 
 The local speaker SHALL then install that route in the Loc-RIB,
 replacing any route for that NLRI that is currently being
 held in the Loc-RIB.  When the new BGP route is installed in the
 Routing Table, care must be taken to ensure that existing routes for
+<!-- xxx when did the spec tell me the route was supposed to go
+ from the RIB to the routing table? -->
 the same NLRI that are now considered invalid are removed from
 the Routing Table.  Whether the new BGP route replaces an existing
 non-BGP route in the Routing Table depends on the policy configured
 on the BGP speaker.
+<!-- xxx OK this is just wrong from the point of view of the model
+ we've been working with. It would be right if it said "replaces ...
+ in the FIB" -->
+<!-- xxx this ^ led to a fun dive into the history of "Routing 
+ Table" and "FIB" in BGP and the IETF document set. There has been
+ significant back-and-forth even within the BGP track alone. I
+ don't think there is any world in which the above statement makes
+ sense, though. The closest would be "Whether the new BGP route 
+ becomes the active route in the Routing Table" but then that
+ introduces "active route", another non-defined term. -->
 <!-- xxx ecmp -->
-<!-- xxx the Routing Table is different from the Loc-RIB and is a 
- point where 4271 is least clear, but that's because it's where the
- BGP protocol ends and the implementation-specific multiprotocol router
- begins. It would be nice to tighten this up somehow if we can. -->
 
 The local speaker MUST determine the immediate next-hop address from the
 next-hop information associated with the selected route (see
@@ -4758,23 +4788,40 @@ next-hop information associated with the selected route (see
 cost to the selected route's next hop changes (where the next hop is
 resolved through an IGP route), Phase 2 Route Selection MUST be
 performed again.
+<!-- xxx that last sentence is IGP tracking and is a very small number
+ of words to specify a very large amount of implementation complexity.
+ Just saying. -->
 
 Notice that even though BGP routes do not have to be installed in the
 Routing Table with the immediate next-hop(s), implementations MUST take
+<!-- xxx I guess that is saying that you can ask the Routing Table to
+ perform the recursion. As one does. -->
 care that, before any packets are forwarded along a BGP route, its
 associated next-hop {{nexthoprules}} address is resolved to the
 immediate (directly connected) next-hop address, and that this address
 (or multiple addresses) is finally used for actual packet forwarding.
+<!-- xxx this whole paragraph is a little weird. If an implementation
+ *doesn't* "take care that", it just won't work. There's no need for
+ the spec to say that. -->
+
 <!-- xxx the overloading of "next-hop" is causing pain here. I think
  it may be necessary to introduce a distinguished term that means "the 
  next hop as defined in {{nexthoprules}}". I strongly dislike "NH" for
  this purpose; it was OK in that subsection because it's well-contained
  but I don't want it to spread throughout the document. Noted for later
  work. -->
+<!-- xxx on rereading it doesn't seem so bad, and is pretty well 
+ contained to just this subsection (so far). Maybe I'm just getting
+ jaded though. -->
 
 Unresolvable routes SHALL be removed from the Loc-RIB and the routing
 table.  However, corresponding unresolvable routes SHOULD be kept in
 the Adj-RIBs-In (in case they become resolvable).
+<!-- xxx "routing table" should be uppercased, I suppose. Also, isn't
+ removing them from the routing table a natural consequence of removing
+ them from the Loc-RIB? So doesn't need to be said? If we're going to
+ enumerate all the natural consequences then we'd also need to list the
+ Ribs-Out. -->
 
 ####  Route Resolvability Condition
 
@@ -4797,6 +4844,9 @@ defined in this document:
    addresses) are considered resolvable if the referenced interface is
    capable of forwarding traffic for the relevant Network Layer
    protocol.
+   
+<!-- xxx add "any route not satisfying these conditions is considered
+ unresolvable"? -->
 
 BGP routes do not refer to interfaces, but can be resolved through
 the routes in the Routing Table that can be of both types (those that
@@ -4804,12 +4854,23 @@ specify interfaces or those that do not).  IGP routes and routes to
 directly connected networks are expected to specify the outbound
 interface.  Static routes can specify the outbound interface, the
 intermediate address, or both.
+<!-- xxx I'm not at all sure this paragraph is staying in BGP's 
+ lane when it talks about what IGPs, static, etc, "are expected" to
+ do. -->
 
 Note that a BGP route is considered unresolvable in a situation where
 the BGP speaker's Routing Table contains no route matching the BGP
 route's next-hop information ({{nexthoprules}}).  Mutually recursive
 routes (routes resolving each other or themselves) also fail the
 resolvability check.
+<!-- xxx "note that" is unnecessarily wordy. -->
+<!-- xxx the "mutually recursive" sentence is redundant with point 1
+ a few paragraphs up. -->
+<!-- xxx and so is the "contains no route matching" sentence. This
+ whole paragraph is a reiteration of condition (1). Either we 
+ should cut it, or make it clear it's a restatement, maybe something
+ as blatant as "to restate the requirements of condition (1), above,"
+ in place of the "note that" -->
 
 It is also important that implementations do not consider
 routes that would become unresolvable if they were installed in the
@@ -4820,6 +4881,9 @@ speaker does not install routes in the Routing Table that will be
 removed and not used by the speaker.  Therefore, in addition to local
 Routing Table stability, this check also improves behavior of the
 protocol in the network.
+<!-- xxx I'm pretty sure this is also restatement. I also remember
+ fixing the bug that led to it being written, so, maybe it's better
+ to leave some of the redundancy in? -->
 
 Whenever a BGP speaker identifies a route that fails the
 resolvability check because of mutual recursion, an error message
@@ -4841,6 +4905,8 @@ the cost of a path (interior distance) to the next hop ({{nexthoprules}})
 of the route, and follow the same route selection algorithm.
 <!-- xxx this is a place where the hop-by-hop correctness assumption
  is closest to the surface. -->
+<!-- xxx it's not so much that the procedure assumes that. It's that
+ the correctness of the protocol depends on it. -->
 
 The tie-breaking algorithm begins by considering all equally
 preferable routes for the same NLRI, and then selects routes to
@@ -4863,6 +4929,10 @@ as those described here.
    attributes.  This number is sometimes called the "AS path length". 
    Note that when counting this number, an AS_SET counts as 1, no matter
    how many ASes are in the set.
+<!-- xxx "smallest number of AS numbers" is a little off, actually.
+ Consider an AS Path like (1, 2, 1). Practitioners would agree that 
+ has path length 3. But it only contains AS numbers 1 and 2. It would
+ be pleasant to find more precise wording not amenable to this error. -->
 
 * Remove from consideration all routes that are not tied for
    having the lowest Origin number in their Origin attribute.
@@ -4895,6 +4965,9 @@ learned via IBGP, and the other IBGP speaker didn't originate
 the route, it is the neighbor AS from which the other IBGP
 speaker learned the route.  If the AS_PATH attribute
 is either empty or begins with an AS_SET, it is the local AS.
+<!-- xxx instead of "didn't originate" it would be more 
+ precise to say "and the AS_PATH is non-empty and doesn't
+ begin with an AS_SET". -->
 
 > If a MULTI_EXIT_DISC attribute is removed before re-advertising
 a route into IBGP, then comparison based on the received EBGP
@@ -4937,6 +5010,7 @@ MUST NOT be enabled by default.
    default value for routes that otherwise would have no cost. The
    details of such a strategy are beyond the scope of this document.)
 {: tiebreak}
+<!-- xxx nit: metric to *the* next hop -->
 
 > This is also described in the following procedure.
 
@@ -4957,11 +5031,16 @@ MUST NOT be enabled by default.
   it should be treated as the BGP Identifier of the BGP speaker that has
   advertised the route. ({{RFC5004}}, if used, modifies this rule.)
 
-* Prefer a route with the shorter CLUSTER_LIST ({{RFC4456}}) length.  
+* Prefer a route with the shorter CLUSTER_LIST ({{RFC4456}}) length.
   The CLUSTER_LIST length is zero if a route does not carry the
   CLUSTER_LIST attribute.
   
 * Prefer the route received from the lowest peer address.
+<!-- xxx nit: "... from the peer with the lowest address" although even
+ that is not quite right; it's the peering session whose remote address
+ is lowest. And what do we do if one peer is IPv4 and one peer is IPv6,
+ do we need to define a sorting order? What do current implementations do? 
+ Issue #274. -->
 {: tiebreak}
 
 ###  Phase 3: Route Dissemination {#phase3}
@@ -4985,10 +5064,18 @@ process.
 
 All routes in the Loc-RIB are processed into Adj-RIBs-Out according to
 configured policy.  This policy MAY exclude a route in the Loc-RIB from
+<!-- xxx this is where the candidate-rib-out would be inserted -->
 being installed in a particular Adj-RIB-Out.  A route SHALL NOT be
 installed in the Adj-Rib-Out unless traffic to the destination
 identified by the route can be forwarded appropriately using the route's
 next-hop information ({{nexthoprules}}).  If a route to a particular
+<!-- xxx the above sentence looks almost identical to the resolvability
+ condition. -->
+<!-- xxx possibly what this is actually trying to do (not well) is 
+ impose a condition *analogous to* the resolvability condition, as a 
+ post-hoc way of telling people who've implemented the protocol-centered
+ model that they are not supposed to advertise routes that will lead
+ to forwarding loops. -->
 destination is excluded from a particular Adj-RIB-Out, and if a route to
 that destination had previously been advertised from that Adj-RIB-Out,
 the previously advertised route in that Adj-RIB-Out MUST be withdrawn
@@ -5003,6 +5090,10 @@ applied.
 Any local policy that results in routes being added to an Adj-RIB-Out
 without also being added to the local BGP speaker's forwarding table
 is outside the scope of this document.
+<!-- xxx two weird things here - first, it talks about "local policy"
+ doing this, but it's not just local policy (though that's a thing),
+ it's also architecture (protocol-centered). Second, now we're talking
+ about the forwarding table instead of the routing table. -->
 
 When the updating of the Adj-RIBs-Out and the Routing Table is
 complete, the local BGP speaker runs the Update-Send process of {{updatesend}}.
@@ -5072,21 +5163,45 @@ updated its Adj-RIBs-Out.  All newly installed routes and all routes
 removed from the Adj-RIBs-Out for which there is no replacement route
 SHALL be communicated to peers by means of one or more UPDATE
 messages.
+<!-- xxx this paragraph glosses over some subtleties that implementations
+ deal with, largely summarized as "state compression". The actual 
+ requirement is something more like "do whatever update operations
+ have to be done in order to make the neighbor's adj-rib-in match
+ our adj-rib-out." I guess if we make the simplifying assumption that
+ the update-send process runs to completion (peer is fully synchronized)
+ before Phase 3 can run again, then maybe this works, although I don't
+ *think* the spec imposes that constraint. If that constraint doesn't
+ exist, then consider the example where route A is installed in the
+ adj-rib-out, and advertised to the peer. Later, route A is removed
+ from the adj-rib-out. Before the withdrawal can be formed, the 
+ adj-rib-out is updated yet again, and A is re-added. One might
+ naively consider A to be "newly added" and in need of advertisement.
+ In point of fact, it doesn't have to be advertised. 
+ 
+ This is basically what the next paragraph is saying, in fact, but 
+ if read without knowing the subtext, the two paragraphs appear to be
+ in conflict. (And one is a MUST and the other "only" a SHOULD.) -->
 
 A BGP speaker SHOULD NOT advertise a given BGP route from
 its Adj-RIB-Out if it would produce an UPDATE message containing the
 same BGP route as was previously advertised.
 
 Any Loc-RIB routes that are no longer eligible for use SHALL be removed.
+<!-- xxx this doesn't say removed from *what*. -->
 Changes to the reachable destinations within its own autonomous system
 SHALL also be advertised in an UPDATE message.
 <!-- xxx what does this mean?!? Issue #215 -->
+<!-- xxx at minimum the "changes" sentence is a different topic than the
+ "shall be removed" sentence so should be a different paragraph. But I
+ think it also needs to be expanded in light of the architectural discussion. -->
 
 If, due to the limits on the maximum size of an UPDATE message (see
 {{msgformat}}), a single route doesn't fit into the message, the BGP
 speaker MUST NOT advertise the route to its peers and MAY choose to log
 an error locally.  If the affected route has previously been advertised,
 that route MUST be withdrawn.
+<!-- xxx should be "route for that NLRI" or some such, not "the affected
+ route", per se-->
 
 ###  Controlling Routing Traffic Overhead
 
@@ -5108,12 +5223,15 @@ Two UPDATE messages sent by a BGP speaker to a peer that advertise or
 withdraw routes for a given NLRI MUST be separated by at least
 MinRouteAdvertisementIntervalTimer.  An implementation MUST also provide
 an upper bound on the interval.
+<!-- xxx what does that last sentence mean? -->
 
 Since fast convergence is needed within an autonomous system, either
 (a) the MinRouteAdvertisementIntervalTimer used for internal peers
 SHOULD be shorter than the MinRouteAdvertisementIntervalTimer used
 for external peers, or (b) the procedure described in this section
 SHOULD NOT apply to routes sent to internal peers.
+<!-- xxx possibly over-legalistic but (b) conflicts with the previous
+ paragraph. -->
 
 This procedure does not limit the rate of route selection, but only
 the rate of route advertisement.  If new routes are selected multiple
@@ -5121,6 +5239,8 @@ times while awaiting the expiration of
 MinRouteAdvertisementIntervalTimer, the last route selected SHALL be
 advertised at the end of MinRouteAdvertisementIntervalTimer, and the 
 intermediate selections SHALL NOT be advertised.
+<!-- xxx this is state compression. it also relates back to my long
+ comment on the previous subsection. -->
 
 ####  Frequency of Route Origination {#freqoforigination}
 
@@ -5128,6 +5248,7 @@ The parameter MinASOriginationIntervalTimer determines the minimum
 amount of time that must elapse between successive advertisements of
 changes originating within the advertising BGP speaker's autonomous
 system.
+<!-- xxx i wonder if anyone implements this -->
 
 ### Aggregating Routing Information {#aggregating}
 
@@ -5229,6 +5350,7 @@ exceptions:
   any other route (provided that the speaker is configured to
   accept such routes).  If such a route were ever used, a routing
   loop could result.
+<!-- xxx why isn't this part of the decision process? -->
 
 - In order to achieve a successful distributed operation, only
   routes with a likelihood of stability can be chosen.  Thus, an
@@ -5238,26 +5360,44 @@ exceptions:
   will require experience, but the principle is clear.  Routes
   that are unstable can be "penalized" (e.g., by using the
   procedures described in {{?RFC2439}}).
+<!-- xxx "will require experience". OK, we've had 20 years of 
+ experience, I think we have to rewrite this now. -->
 
 ## Originating BGP routes
+
+<!-- xxx this is an obvious target for revision. I'm imagining this
+ to be the place where the "getting between input and output" 
+ part of my sketch comes into its own. -->
 
 A BGP speaker may originate BGP routes by injecting routing
 information acquired by some other means (e.g., via an IGP) into BGP.
 A BGP speaker that originates BGP routes assigns the degree of
 preference (e.g., according to local configuration) to these routes
 by passing them through the Decision Process (see {{decision}}).
+<!-- xxx except the decision process isn't written that way; phase 1
+ says it runs "whenever the local BGP speaker receives, from a peer, an
+ UPDATE message" -->
 These routes MAY also be distributed to other BGP speakers within the
 local AS as part of the update process (see {{updatesend}}).  The
+<!-- xxx s/update/Update-Send/ -->
 decision of whether to distribute non-BGP acquired routes within an
 AS via BGP depends on the environment within the AS (e.g., type of
 IGP) and SHOULD be controlled via configuration.
 
 # BGP Timers {#timers}
 
+<!-- xxx a lot of this is defaults. I wonder if the "protocol
+ invariants" section (about which I'm still not sure) could be 
+ protocol invariants + defaults. Or something. Maybe it should
+ collect all the configurable values. Maybe I'm borrowing 
+ trouble. -->
+
 BGP employs five timers: ConnectRetryTimer (see {{fsm}}), HoldTimer
 (see {{openfmt}}), KeepaliveTimer (see {{fsm}}),
 MinASOriginationIntervalTimer (see {{freqoforigination}}), and
 MinRouteAdvertisementIntervalTimer (see {{mrai}}).
+<!-- xxx perhaps five mandatory timers, and perhaps "has" instead of
+ "employs". -->
 
 Three optional timers MAY be supported: DelayOpenTimer, IdleHoldTimer
 and SendHoldTimer.  {{fsm}} describes their use.
@@ -5359,6 +5499,7 @@ are greater than 65,535) as "non-mappable." These terms are used below.
 An OLD speaker is any speaker that does not advertise the 4-octet AS
 Number Capability {{as4byte}}. A NEW speaker is any speaker that does
 advertise it.
+<!-- xxx need parens around xref -->
 
 An implementation of this specification MUST choose one of the following
 options. Either it must use the procedures specified below
@@ -5375,10 +5516,16 @@ capability" in the data portion.
 The OLD peer's autonomous system number is found in the My Legacy
 Autonomous System field of the OPEN received from the OLD peer. 
 
+<!-- xxx I wonder if we should point out that, if our local ASN is
+ > 65535, the peer will have to configure our ASN as AS_TRANS? -->
+
 #### AS4_PATH Attribute {#as4path} {#as4path}
 
 The AS4_PATH attribute is an optional transitive attribute with type
 code 17. Its usage is described below.
+<!-- xxx first of all, there's a spurious anchor (that renders).
+ Second, for the attributes, move to the new convention of putting 
+ the type code in parens in the heading. -->
 
 #### AS4_AGGREGATOR Attribute {#as4agg}
 
@@ -5418,6 +5565,7 @@ and if the aggregating Autonomous System's AS number is a non-mappable
 four-octet AS number, then the speaker MUST use the AS4_AGGREGATOR
 attribute and set the AS number field in the existing AGGREGATOR
 attribute to the reserved AS number, AS_TRANS.  Note that if the AS
+<!-- xxx s/Note that if/If/ -->
 number is mappable, then the AS4_AGGREGATOR attribute MUST NOT be sent.
 
 #### Processing Received Updates
@@ -5600,9 +5748,9 @@ Withdrawn Routes Length:
    this UPDATE message.
 
 Withdrawn Routes:
-  : This is a variable-length field that contains a list of IP
+  : This is a variable-length field that contains a list of IPv4
    address prefixes for the routes that are being withdrawn from
-   service.  Each IP address prefix is encoded as specified in
+   service.  Each IPv4 address prefix is encoded as specified in
    {{ipv4}}.
    
 Total Path Attribute Length:
@@ -5612,7 +5760,7 @@ Path Attributes:
   : As specified in {{updatefmt}}.
 
 Network Layer Reachability Information:
-   : This variable-length field contains a list of IP address
+   : This variable-length field contains a list of IPv4 address
    prefixes, encoded as specified in {{ipv4}}.  The length, in octets,
    of the Network Layer Reachability Information is not encoded
    explicitly, but can be calculated as:
@@ -5630,9 +5778,9 @@ the UPDATE message, and 23 is a combined length of the fixed-size
 BGP header, the Total Path Attribute Length field, and the
 Withdrawn Routes Length field.
 
-   > Reachability information is encoded as a list of IP
+   > Reachability information is encoded as a list of IPv4
 address prefixes for the routes that are being made available for
-service.  Each IP address prefix is encoded as described above
+service.  Each IPv4 address prefix is encoded as described above
 under {{ipv4}}.
 
 The minimum length of the UPDATE message is 23 octets -- 19 octets
@@ -5658,13 +5806,13 @@ will be equal to 0).
 (See also {{robustness}}.)
 
 ### Legacy NEXT_HOP Attribute {#legacynexthop}
-
+<!-- xxx put the type code up top -->
 NEXT_HOP (Type Code 3):
 : NEXT_HOP is an attribute whose Optional bit is set to 0, whose
 Transitive bit is set to 1, and whose Partial bit is set to 0. It MUST
 NOT be included with any update, unless the legacy encoding is in use.
 If the legacy encoding is in use, the NEXT_HOP MUST be included with
-every update that advertises a route. It defines the IP address of the
+every update that advertises a route. It defines the IPv4 address of the
 router that SHOULD be used as the next hop to the destinations listed in
 the Network Layer Reachability Information field of the UPDATE message.
 The NEXT_HOP attribute is calculated by following the rules given in
@@ -5683,18 +5831,18 @@ using the approach of "treat-as-withdraw". If the NEXT_HOP attribute
 is missing, and if the UPDATE message uses the IPv4 legacy encoding, then
 the update SHALL use the "treat-as-withdraw" approach.
 
-The IP address in the NEXT_HOP MUST meet the following criteria to be
+The IPv4 address in the NEXT_HOP MUST meet the following criteria to be
 considered semantically correct:
 
 {: style="format %c)"}
 
-* It MUST NOT be the IP address of the receiving speaker.
+* It MUST NOT be the IPv4 address of the receiving speaker.
 
 * In the case of EBGP, where the sender and receiver are one
-   IP hop away from each other, either the IP address in the
-   NEXT_HOP MUST be the sender's IP address that is used to
+   IP hop away from each other, either the IPv4 address in the
+   NEXT_HOP MUST be the sender's IPv4 address that is used to
    establish the BGP connection, or the interface associated with
-   the NEXT_HOP IP address MUST share a common subnet with the
+   the NEXT_HOP IPv4 address MUST share a common subnet with the
    receiving BGP speaker.
 
 If the NEXT_HOP attribute is semantically incorrect, the error SHOULD be
