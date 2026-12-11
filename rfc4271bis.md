@@ -4725,9 +4725,13 @@ system number in the AS path are outside the scope of this document.
 It is critical that BGP speakers within an AS do not make conflicting
 decisions regarding route selection that would cause forwarding loops
 to occur.
+<!-- xxx say something about hop-by-hop here? -->
 
 For each distinct NLRI for which a route exists in the Adj-RIBs-In, the
 local BGP speaker identifies the route that:
+<!-- xxx s/a route exists/one or more routes exist/ 
+ although I suppose "a route" isn't wrong. It doesn't say "one and
+ only one" after all. -->
 
 {: style="format %c)"}
 
