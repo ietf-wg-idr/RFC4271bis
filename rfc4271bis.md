@@ -332,12 +332,15 @@ Recognized:
     contains support for processing it according to its type code.
     
 Route:
-  : A unit of information that pairs an NLRI with an associated set 
-    of path attributes.  Route identity is determined by the key
-    contained in the NLRI.  In the address families defined by this
-    document, the NLRI is an IP address prefix that identifies a set of
-    destinations, and the path attributes describe a path to those
-    destinations.
+  : In the context of the BGP protocol, a unit of information that pairs
+    an NLRI with an associated set of path attributes. In other
+    contexts, particularly when discussing the Routing Table and other
+    routing protocols, "route" is used in its ordinary routing sense.
+    
+  : BGP route identity is determined by the key contained in the NLRI. 
+    In the address families defined by this document, the NLRI is an IP
+    address prefix that identifies a set of destinations, and the path
+    attributes describe a path to those destinations.
     
 Routing Table:
   : A database of routing information used by the local system for 
@@ -601,10 +604,10 @@ four distinct parts:
    in {{nexthoprules}}.
 
 * Candidate-RIB-Out:
-   Candidate-RIB-Out is the collection of routes available for
-   advertisement to peers if permitted by local policy. It can be
-   populated from the Loc-RIB, as well as from other, non-BGP,
-   protocols.
+   Candidate-RIB-Out is the collection of routes selected for
+   consideration for advertisement to peers, before peer-specific export
+   policy is applied. It can be populated from the Loc-RIB, as well as
+   from other, non-BGP, protocols.
 
 * Adj-RIBs-Out: 
    Each Adj-RIB-Out stores information the local BGP speaker selected
@@ -4554,9 +4557,139 @@ system:
 
 - changes its state to Idle.
 
-# UPDATE Message Handling {#updatemsg}
-<!-- xxx this title really undersells what this section is doing -->
-<!-- xxx consider "BGP Route Processing". -->
+# BGP Route Processing
+
+## Conceptual Route Processing Model
+
+BGP route processing encompasses the receipt of routing information,
+route selection and installation, and the subsequent selection and
+advertisement of routes to peers. This process involves the logical
+databases introduced in {{routes_adv_store}}.
+
+This section provides a non-normative overview of route processing. The
+subsequent sections specify the detailed protocol requirements.
+
+### Input Stage {#conceptual_input}
+
+An UPDATE message received from a peer is decoded and validated, and its
+routing information is placed in the pre-policy Adj-RIB-In.
+
+<!-- xxx any xref for this part of the process? -->
+
+<!-- xxx need to define the pre- and post-policy adj-ribs-in -->
+
+In Phase 1, import policy is applied, including calculation of the
+degree of preference, as described in {{phase1}}. Other import-policy
+operations can include modification of path attributes and route
+filtering. Routes that remain eligible after import policy processing
+are placed in the post-policy Adj-RIB-In. 
+
+Phase 2 of the Decision Process ({{phase2}}) considers the routes in all
+post-policy Adj-RIBs-In. For each distinct NLRI, it selects the best
+eligible route, if any, for installation in the Loc-RIB.
+
+The Loc-RIB provides its selected routes, also called "best paths," to
+the Routing Table. Other routing protocols and sources, including IGPs,
+static configuration, and directly connected networks, also provide
+routing information to the Routing Table.
+
+The Routing Table selects routes for forwarding according to
+implementation-specific procedures. One common approach assigns
+configurable preferences to routes according to their source protocol. A
+route selected for forwarding is sometimes called an active route.
+
+The Routing Table is used to populate the Forwarding Information Base
+(FIB) with information derived from its active routes. Some
+implementations do not maintain a FIB distinct from the Routing Table.
+
+~~~~ aasvg
+Adj-Rib-In--->
+                 Phase 2
+Adj-Rib-In--->   Decision ---> Loc-Rib (contains best paths)
+                 Process          |
+   ...                            |
+                                  v
+Adj-Rib-In--->                 Routing <----- Other routing
+                               Table   <----- protocols
+                                  |
+                                  v
+                               Forwarding
+                               Information 
+                               Base
+~~~~
+{: title="Conceptual Input Stage"}
+
+### Candidate Selection Process {#conceptual_candidate}
+
+This stage determines which routes become candidates for advertisement
+to BGP peers and places them in Candidate-RIB-Out. The sources and
+selection procedures differ among implementations, as illustrated by the
+two models below.
+
+This specification does not prescribe how this selection is implemented,
+and other models besides those illustrated are possible.
+
+#### Routing Table Centered
+
+In this model, the Candidate-RIB-Out is populated from the active routes
+selected by the Routing Table. There is no direct flow from the Loc-RIB
+to the Candidate-RIB-Out.
+
+When an active route originates from a protocol other than BGP, it
+becomes a candidate for origination into BGP, subject to export policy.
+
+The Candidate Selection Process performs no additional route selection,
+since that selection has already occurred in the Routing Table.
+
+#### Protocol Centered
+
+In this model, the Candidate Selection Process considers the best BGP
+routes, found in the Loc-RIB, together with routes from other protocols
+selected for redistribution into BGP.
+
+When multiple candidate routes exist for a given destination, the
+Candidate Selection Process selects among them. This selection is
+conceptually similar to the inter-protocol selection performed by the
+Routing Table, but it need not produce the same results.
+
+Routes selected by this process are placed in Candidate-RIB-Out. The
+origination of routes from other protocols into BGP is primarily
+controlled by redistribution configuration, although export policy can
+also affect which routes are ultimately advertised.
+
+In this model, advertisement selection and forwarding selection are not
+necessarily coupled. Consequently, advertised reachability and actual
+forwarding behavior can differ. Implementations should take this
+possibility into consideration.
+
+### Output Stage
+
+The Candidate-RIB-Out contains the routes selected for consideration for
+advertisement to peers.
+
+For each Adj-RIB-Out, Phase 3 of the Decision Process ({{phase3}})
+applies the relevant export policy and determines which routes are to be
+advertised. Routes originated into BGP from other protocols acquire the
+necessary BGP path attributes, and existing BGP routes undergo any
+required attribute modifications. The resulting routes are placed in the
+corresponding Adj-RIBs-Out.
+
+When an Adj-RIB-Out changes, the Update-Send process ({{updatesend}})
+generates UPDATE messages to communicate the resulting advertisements
+and withdrawals to the peer.
+
+~~~~ aasvg
+                         ---> Adj-Rib-Out
+Candidate      Candidate-
+Selection ---> Rib-Out   ---> Adj-Rib-Out
+Process
+                         ...
+          
+                         ---> Adj-Rib-Out
+~~~~
+{: title="Conceptual Output Stage"}
+
+## UPDATE Message Handling {#updatemsg}
 
 An UPDATE message may be received only in the Established state.
 Receiving an UPDATE message in any other state is an error.  When an
@@ -4673,6 +4806,8 @@ triggered by a different event:
 <!-- xxx we forgot (?) to say when we update the Routing Table -->
 
 ### Phase 1: Calculation of Degree of Preference {#phase1}
+
+<!-- xxx should we cover import policy here? -->
 
 The Phase 1 decision function is invoked whenever the local BGP speaker
 receives, from a peer, an UPDATE message that advertises or withdraws
@@ -5058,6 +5193,7 @@ when any of the following events occur:
 
 * when locally generated routes learned by means outside of BGP
    have changed
+<!-- both of the above would become when routes in the candidate-rib-out have changed -->
 
 * when a new BGP speaker connection has been established
 
