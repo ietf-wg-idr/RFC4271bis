@@ -4603,21 +4603,31 @@ The Routing Table is used to populate the Forwarding Information Base
 implementations do not maintain a FIB distinct from the Routing Table.
 
 ~~~~ aasvg
-Adj-Rib-In--->
-                 Phase 2
-Adj-Rib-In--->   Decision ---> Loc-Rib (contains best paths)
-                 Process          |
-   ...                            |
-                                  v
-Adj-Rib-In--->                 Routing <----- Other routing
-                               Table   <----- protocols
-                                  |
-                                  v
-                               Forwarding
-                               Information 
-                               Base
+                .---------.
+Adj-Rib-In---> |           |    +-----------------------+
+               |           |    |        Loc-Rib        |
+Adj-Rib-In---> |  Phase 2  +--->| (contains best paths) |
+               |   Route   |    +---+-------------------+
+   ...         | Selection |        |
+               |           |        |
+Adj-Rib-In---> |           |        v
+                '---------'     +---------+    
+                                | Routing | <----- Other routing
+                                |  Table  | <----- protocols
+                                +---+-----+        ...
+                                    |
+                                    v
+                                +-------------+
+                                |  Forwarding |
+                                | Information | 
+                                |     Base    |
+                                +-------------+
+                              
+For simplicity, this diagram combines the pre-policy and post-policy
+Adj-RIBs-In into a single "Adj-RIB-In," and does not show the Phase 1
+processing between the two.
 ~~~~
-{: title="Conceptual Input Stage"}
+{: title="Conceptual Input Stage (simplified)"}
 
 ### Candidate Selection Process {#conceptual_candidate}
 
@@ -4679,15 +4689,21 @@ generates UPDATE messages to communicate the resulting advertisements
 and withdrawals to the peer.
 
 ~~~~ aasvg
-                         ---> Adj-Rib-Out
-Candidate      Candidate-
-Selection ---> Rib-Out   ---> Adj-Rib-Out
-Process
-                         ...
-          
-                         ---> Adj-Rib-Out
+
+ .---------.    +------------+    .-------.
+| Candidate |   |            |   |         +---> Adj-RIB-Out
+| Selection +-->|            +-->|         |
+|  Process  |   | Candidate- |   | Phase 3 +---> Adj-RIB-Out
+ '---------'    | RIB-Out    |   | Export  |
+                |            |   | Policy  |     ...
+                |            |   |         | 
+                |            |   |         +---> Adj-RIB-Out
+                +------------+    '-------'
+                
+For simplicity, this diagram does not show the Update-Send process
+after the Adj-RIB-Out.
 ~~~~
-{: title="Conceptual Output Stage"}
+{: title="Conceptual Output Stage (simplified)"}
 
 ## UPDATE Message Handling {#updatemsg}
 
