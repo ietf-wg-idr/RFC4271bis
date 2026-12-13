@@ -597,7 +597,12 @@ four distinct parts:
    been processed by Phase 1. Their contents represent routes that are
    available as input to Phase 2 of the Decision Process.
    
-   Collectively, these are referred to as the Adj-RIBs-In.
+   Collectively, these are referred to as the Adj-RIBs-In. 
+   
+   Where the distinction is not required for clarity, "pre-policy" and
+   "post-policy" are omitted. References to updating the Adj-RIB-In
+   generally concern the pre-policy view, while references to routes
+   available for selection generally concern the post-policy view.
 
 * Loc-RIB: 
    The Loc-RIB contains the routes selected by the local BGP speaker's
@@ -627,6 +632,9 @@ Loc-RIB, Candidate-RIB-Out, and Adj-RIBs-Out, this does not require
 implementations to maintain separate copies of routing information for
 each conceptual database. The choice of implementation is not
 constrained by the protocol.
+
+<!-- xxx possibly add a forward reference to the conceptual model subsection
+ or at least its diagrams. -->
 
 # Protocol Invariants {#invariants}
 
@@ -4581,8 +4589,6 @@ routing information is placed in the pre-policy Adj-RIB-In.
 
 <!-- xxx any xref for this part of the process? -->
 
-<!-- xxx need to define the pre- and post-policy adj-ribs-in -->
-
 In Phase 1, import policy is applied, including calculation of the
 degree of preference, as described in {{phase1}}. Other import-policy
 operations can include modification of path attributes and route
@@ -4709,13 +4715,13 @@ and withdrawals to the peer.
 
 ~~~~ aasvg
 
- .---------.    +------------+    .-------.
-| Candidate |   |            |   |         +---> Adj-RIB-Out
-| Selection +-->|            +-->|         |
-|  Process  |   | Candidate- |   | Phase 3 +---> Adj-RIB-Out
- '---------'    | RIB-Out    |   | Export  |
-                |            |   | Policy  |     ...
-                |            |   |         | 
+                +------------+    .-------.
+                |            |   |         +---> Adj-RIB-Out
+ .---------.    |            |   |         |
+| Candidate |   | Candidate- |   | Phase 3 +---> Adj-RIB-Out
+| Selection +-->| RIB-Out    +-->| Export  |
+|  Process  |   |            |   | Policy  |     ...
+ '---------'    |            |   |         | 
                 |            |   |         +---> Adj-RIB-Out
                 +------------+    '-------'
                 
@@ -4758,14 +4764,16 @@ SHALL be placed in the Adj-RIB-In.
  gentle reminder through something like "... associated with the session's
  Adj-RIB-In" -->
 
-Once the BGP speaker updates the Adj-RIB-In, the speaker SHALL run
-its Decision Process.
+Once the BGP speaker updates the pre-policy Adj-RIB-In, the speaker
+SHALL run its Decision Process.
 
 ##  Decision Process {#decision}
 
 The Decision Process selects routes for subsequent advertisement by
 applying local policy to
 the routes stored in its Adj-RIBs-In.  The output of the Decision
+<!-- xxx this is close to needing a clarifying rewrite for pre-
+ and post- -->
 Process is the set of routes that will be advertised to peers; the
 selected routes will be stored in the local speaker's Adj-RIBs-Out,
 according to policy.
