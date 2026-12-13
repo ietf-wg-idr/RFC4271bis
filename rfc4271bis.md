@@ -589,25 +589,31 @@ four distinct parts:
 {: ribparts}
 
 * Adj-RIBs-In: 
-   The Adj-RIBs-In store unprocessed routing information learned
-   from inbound UPDATE messages that were received from other BGP
-   speakers.  Their contents represent routes that are available
-   as input to the Decision Process.
+   The pre-policy Adj-RIBs-In store routing information received from
+   peers before application of import policy. Their contents represent
+   routes that are available to Phase 1.
+   
+   The post-policy Adj-RIBs-In store routing information after it has
+   been processed by Phase 1. Their contents represent routes that are
+   available as input to Phase 2 of the Decision Process.
+   
+   Collectively, these are referred to as the Adj-RIBs-In.
 
 * Loc-RIB: 
    The Loc-RIB contains the routes selected by the local BGP speaker's
    Decision Process from the routing information contained in its
    Adj-RIBs-In, with local policy applied as part of the selection.
-   These are the routes that are available for installation into the
-   Routing Table and into Candidate-RIB-Out. The next-hop information
-   associated with each route is required to be resolvable as described
-   in {{nexthoprules}}.
+   These routes are available for installation into the Routing Table
+   and for consideration as candidates for advertisement. The next-hop
+   information associated with each route is required to be resolvable
+   as described in {{nexthoprules}}.
 
 * Candidate-RIB-Out:
    Candidate-RIB-Out is the collection of routes selected for
    consideration for advertisement to peers, before peer-specific export
-   policy is applied. It can be populated from the Loc-RIB, as well as
-   from other, non-BGP, protocols.
+   policy is applied. It can be populated from the Routing Table, from
+   the Loc-RIB, or from other sources, depending on the implementation's
+   route-processing model.
 
 * Adj-RIBs-Out: 
    Each Adj-RIB-Out stores information the local BGP speaker selected
@@ -617,11 +623,10 @@ four distinct parts:
 {: ribparts}
 
 Although the conceptual model distinguishes between Adj-RIBs-In,
-Loc-RIB, Candidate-RIB-Out, and Adj-RIBs-Out, this neither implies nor
-requires that an implementation must maintain four separate copies of
-the routing information.  The choice of implementation (for example, 4
-copies of the information vs 1 copy with pointers) is not constrained by
-the protocol.
+Loc-RIB, Candidate-RIB-Out, and Adj-RIBs-Out, this does not require
+implementations to maintain separate copies of routing information for
+each conceptual database. The choice of implementation is not
+constrained by the protocol.
 
 # Protocol Invariants {#invariants}
 
@@ -4603,31 +4608,45 @@ The Routing Table is used to populate the Forwarding Information Base
 implementations do not maintain a FIB distinct from the Routing Table.
 
 ~~~~ aasvg
+      + - - - - - - - - - - - - - - - - - - - - - - - +
+      |                 Adj-RIB-In                    |
+                        
+      | +------------+               +-------------+  |
+peer -->| Pre-Policy +--> Phase 1 -->| Post-Policy +-----+
+      | | Adj-RIB-In |    Policy     | Adj-RIB-In  |  |  |
+        +------------+               +-------------+     |
+      |                                               |
+      + - - - - - - - - - - - - - - - - - - - - - - - +  |
+                                                         |
+                      +----------------------------------+
+                      |
+                      v
                 .---------.
-Adj-Rib-In---> |           |    +-----------------------+
-               |           |    |        Loc-Rib        |
-Adj-Rib-In---> |  Phase 2  +--->| (contains best paths) |
-               |   Route   |    +---+-------------------+
-   ...         | Selection |        |
-               |           |        |
-Adj-Rib-In---> |           |        v
-                '---------'     +---------+    
-                                | Routing | <----- Other routing
-                                |  Table  | <----- protocols
-                                +---+-----+        ...
-                                    |
-                                    v
-                                +-------------+
-                                |  Forwarding |
-                                | Information | 
-                                |     Base    |
-                                +-------------+
+peer - - - --> |           |
+               |           |
+peer - - - --> |  Phase 2  |    +-----------------------+
+               |   Route   +--->|        Loc-Rib        |
+   ...         | Selection |    | (contains best paths) |
+               |           |    +-----------+-----------+
+peer - - - --> |           |                |
+                '---------'                 v
+                                       +---------+
+                                       | Routing | <----- Other routing
+                                       |  Table  | <----- protocols
+                                       +----+----+        ...
+                                            |
+                                            v
+                                     +-------------+
+                                     |  Forwarding |
+                                     | Information | 
+                                     |     Base    |
+                                     +-------------+
                               
-For simplicity, this diagram combines the pre-policy and post-policy
-Adj-RIBs-In into a single "Adj-RIB-In," and does not show the Phase 1
-processing between the two.
+Note: The dashed arrows above represent additional instances of the
+Pre-Policy Adj-RIB-In -> Phase 1 Policy -> Post-Policy Adj-RIB-In
+pipeline.
 ~~~~
-{: title="Conceptual Input Stage (simplified)"}
+{: title="Conceptual Input Stage"}
 
 ### Candidate Selection Process {#conceptual_candidate}
 
