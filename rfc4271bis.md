@@ -4985,18 +4985,9 @@ In its Adj-RIBs-In, a BGP speaker may have several routes with
 matching NLRI and the same degree of preference.  The local
 speaker can select only one of these routes for inclusion in the
 associated Loc-RIB.  The local speaker considers all routes with the
-same degrees of preference, both those received from internal peers,
+highest degree of preference, both those received from internal peers
 and those received from external peers.
 <!-- xxx ecmp -->
-
-The following tie-breaking procedure assumes that, for each candidate
-route, all the BGP speakers within an autonomous system can ascertain
-the cost of a path (interior distance) to the next hop ({{nexthoprules}}) 
-of the route, and follow the same route selection algorithm.
-<!-- xxx this is a place where the hop-by-hop correctness assumption
- is closest to the surface. -->
-<!-- xxx it's not so much that the procedure assumes that. It's that
- the correctness of the protocol depends on it. -->
 
 The tie-breaking algorithm begins by considering all equally
 preferable routes for the same NLRI, and then selects routes to
@@ -5015,14 +5006,10 @@ as those described here.
 {: tiebreak}
 
 * Remove from consideration all routes that are not tied for
-   having the smallest number of AS numbers present in their AS_PATH
+   having the smallest number of AS number occurrences present in their AS_PATH
    attributes.  This number is sometimes called the "AS path length". 
    Note that when counting this number, an AS_SET counts as 1, no matter
    how many ASes are in the set.
-<!-- xxx "smallest number of AS numbers" is a little off, actually.
- Consider an AS Path like (1, 2, 1). Practitioners would agree that 
- has path length 3. But it only contains AS numbers 1 and 2. It would
- be pleasant to find more precise wording not amenable to this error. -->
 
 * Remove from consideration all routes that are not tied for
    having the lowest Origin number in their Origin attribute.
@@ -5033,6 +5020,7 @@ as those described here.
    neighboring AS is determined from the AS_PATH attribute).
    Routes that do not have the MULTI_EXIT_DISC attribute are
    considered to have the lowest possible MULTI_EXIT_DISC value.
+   ({{RFC5065}}, if used, modifies this procedure.)
 
 > This is also described in the following procedure:
 <!-- RFCEd: I wasn't sure how to get the indent right for the above. It's part of the previous paragraph, shouldn't get a new bullet, should get the same indent. Same for the later paragraphs that I've crudely indented. -->
@@ -5049,15 +5037,10 @@ value of route n's MULTI_EXIT_DISC attribute.  If route n has
 no MULTI_EXIT_DISC attribute, the function returns the lowest
 possible MULTI_EXIT_DISC value (i.e., 0).
 
-> Similarly, neighborAS(n) is a function that returns the
-neighbor AS from which the route was received.  If the route is
-learned via IBGP, and the other IBGP speaker didn't originate
-the route, it is the neighbor AS from which the other IBGP
-speaker learned the route.  If the AS_PATH attribute
-is either empty or begins with an AS_SET, it is the local AS.
-<!-- xxx instead of "didn't originate" it would be more 
- precise to say "and the AS_PATH is non-empty and doesn't
- begin with an AS_SET". -->
+> Similarly, neighborAS(n) is a function that returns the neighboring AS
+associated with route n. If route n's AS_PATH is non-empty and begins
+with an AS_SEQUENCE, the function returns the leftmost AS number in that
+sequence. Otherwise, it returns the local AS.
 
 > If a MULTI_EXIT_DISC attribute is removed before re-advertising
 a route into IBGP, then comparison based on the received EBGP
@@ -5077,6 +5060,11 @@ Including the MULTI_EXIT_DISC of an EBGP-learned route in the
 comparison with an IBGP-learned route, then removing the
 MULTI_EXIT_DISC attribute, and advertising the route has been
 proven to cause route loops.
+<!-- xxx Issue #89 -->
+<!-- xxx Could potentially cut this all the way down to something
+like, "Removing MULTI_EXIT_DISC during IBGP propagation can result in
+inconsistent route-selection decisions among BGP speakers within an AS,
+potentially causing forwarding loops." -->
 
 > An implementation MAY provide a configuration option to consider
 MULTI_EXIT_DISC to be comparable regardless of the neighboring AS from
@@ -5089,18 +5077,17 @@ MUST NOT be enabled by default.
    EBGP.
 {: tiebreak}
 
-* Remove from consideration any routes with less-preferred
-   interior cost.  The interior cost of a route is determined by
-   calculating the metric to next hop ({{nexthoprules}}) for the 
-   route using the Routing Table.  If the route's next hop
-   ({{nexthoprules}}) is reachable, but no cost can be determined, that
-   route should remain in consideration, i.e. it is not considered to be
-   less-preferred. (Some implementations may choose to render this issue
-   moot by ensuring a cost can always be determined, by applying a
-   default value for routes that otherwise would have no cost. The
-   details of such a strategy are beyond the scope of this document.)
+* Remove from consideration any routes with less-preferred interior
+  cost.  The interior cost of a route is determined by calculating the
+  metric to the next hop ({{nexthoprules}}) for the route using the
+  Routing Table.  If the route's next hop is reachable, but no cost can
+  be determined, that route should remain in consideration, i.e. it is
+  not considered to be less-preferred. (Some implementations may choose
+  to render this issue moot by ensuring a cost can always be determined,
+  by applying a default value for routes that otherwise would have no
+  cost. The details of such a strategy are beyond the scope of this
+  document.)
 {: tiebreak}
-<!-- xxx nit: metric to *the* next hop -->
 
 > This is also described in the following procedure.
 
@@ -5118,12 +5105,12 @@ MUST NOT be enabled by default.
 * Remove from consideration all routes other than the route that
   was advertised by the BGP speaker with the lowest BGP Identifier
   value. If a route carries the ORIGINATOR_ID attribute ({{RFC4456}}),
-  it should be treated as the BGP Identifier of the BGP speaker that has
-  advertised the route. ({{RFC5004}}, if used, modifies this rule.)
+  its value is used instead of the advertising speaker's BGP Identifier
+  for this comparison. ({{RFC5004}}, if used, modifies this rule.)
 
-* Prefer a route with the shorter CLUSTER_LIST ({{RFC4456}}) length.
-  The CLUSTER_LIST length is zero if a route does not carry the
-  CLUSTER_LIST attribute.
+* Remove from consideration all routes that do not have the shortest 
+  CLUSTER_LIST ({{RFC4456}}). A route without a CLUSTER_LIST attribute
+  is considered to have a CLUSTER_LIST length of zero.
   
 * Prefer the route received from the lowest peer address.
 <!-- xxx nit: "... from the peer with the lowest address" although even
@@ -5131,6 +5118,9 @@ MUST NOT be enabled by default.
  is lowest. And what do we do if one peer is IPv4 and one peer is IPv6,
  do we need to define a sorting order? What do current implementations do? 
  Issue #274. -->
+<!-- xxx candidate replacement: Remove from consideration all routes
+other than those received over the BGP connection with the lowest remote
+IP address. -->
 {: tiebreak}
 
 ###  Phase 3: Route Dissemination {#phase3}
