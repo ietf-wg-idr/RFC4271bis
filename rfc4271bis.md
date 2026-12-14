@@ -4579,6 +4579,11 @@ route selection and installation, and the subsequent selection and
 advertisement of routes to peers. This process involves the logical
 databases introduced in {{routes_adv_store}}.
 
+In a hop-by-hop forwarding environment, inconsistent route-selection
+decisions among BGP speakers within an AS can cause forwarding loops.
+Therefore, BGP processing takes pains to produce consistent selection
+outcomes.
+
 This section provides a non-normative overview of route processing. The
 subsequent sections specify the detailed protocol requirements.
 
@@ -4758,104 +4763,88 @@ the Adj-RIB-In, then the new route SHALL replace the older route in the
 Adj-RIB-In, thus implicitly withdrawing the older route from service.
 Otherwise, if the Adj-RIB-In has no such older route, the new route
 SHALL be placed in the Adj-RIB-In.
-<!-- xxx "associated with the same BGP session". If we say Adj-RIB-In
- is per-session (and maybe we need to make this clearer if so), then 
- these words are redundant. If wanted, the reader could still get a 
- gentle reminder through something like "... associated with the session's
- Adj-RIB-In" -->
 
 Once the BGP speaker updates the pre-policy Adj-RIB-In, the speaker
 SHALL run its Decision Process.
 
 ##  Decision Process {#decision}
 
-The Decision Process selects routes for subsequent advertisement by
-applying local policy to
-the routes stored in its Adj-RIBs-In.  The output of the Decision
-<!-- xxx this is close to needing a clarifying rewrite for pre-
- and post- -->
-Process is the set of routes that will be advertised to peers; the
-selected routes will be stored in the local speaker's Adj-RIBs-Out,
-according to policy.
-<!-- xxx "for subsequent advertisement". First, it's not guaranteed
- they'll be advertised. Second, they aren't only used as input to 
- the Adj-RIB-Out (advertisement) but also to the Routing Table -> FIB -->
-<!-- xxx I think the whole para needs a rewrite. -->
-<!-- xxx Well, I guess taken in total, the Decision Process *does*
- do that, actually. But that's just *an* output, there's at least 
- one other output, which is export to the Routing Table. 
- ("selection of routes to be used locally by the speaker") -->
+The Decision Process processes routing information received from peers
+and, where applicable, from other sources. It applies import policy and
+produces a set of best paths. These best paths are made available to the
+Routing Table for consideration to be used locally by the speaker. They
+can also be considered for advertisement to peers.
 
-The BGP Decision Process described here is conceptual, and does not
-have to be implemented precisely as described, as long as the
-implementations support the described functionality and they exhibit
-the same externally visible behavior.
+The BGP Decision Process described here is conceptual, and does not have
+to be implemented precisely as described, as long as implementations
+support the described functionality, and exhibit the same externally
+visible behavior.
 
 The selection process is formalized by defining a function that takes
-the attributes of a given route as an argument and returns either (a)
-a non-negative integer denoting the degree of preference for the
-route, or (b) a value denoting that this route is ineligible to be
-installed in Loc-RIB and will be excluded from the next phase of
-route selection.
+the attributes of a given route as an argument and returns either a
+non-negative integer denoting the degree of preference for the route, or
+a value denoting that this route is ineligible to be installed in
+Loc-RIB and will be excluded from the next phase of route selection. The
+latter case is sometimes described as "filtering".
 
 **Important**: The function that calculates the degree of preference for
 a given route SHALL NOT use any of the following as its inputs: the
 existence of other routes, the non-existence of other routes, or the
 path attributes of other routes.  
 
-Route selection then consists of the
-individual application of the degree of preference function to each
-route, followed by the choice of the one with the highest
-degree of preference.
+Route selection then consists of the individual application of the
+degree of preference function to each route, followed by the choice of
+the one with the highest degree of preference.
 
-The Decision Process operates on routes contained in the Adj-RIBs-In,
-and is responsible for:
+The Decision Process is responsible for:
 
-- selection of routes to be used locally by the speaker
-<!-- xxx alternatively, installed in the Routing Table. In any
- case, "used locally" is a little vague. -->
+- selection of routes to be installed in the Routing Table for local
+  use by the speaker
 
 - selection of routes to be advertised to other BGP peers
 
 - route aggregation
 
-Routes contained in an Adj-RIB-In associated with an EBGP peer
-SHALL NOT be considered eligible in the Decision Process if no
-explicit Import Policy has been applied.
+Routes contained in an Adj-RIB-In associated with an EBGP peer SHALL NOT
+be considered eligible in the Decision Process if no explicit Import
+Policy has been applied.
 
 The Decision Process takes place in three distinct phases, each
 triggered by a different event:
 
-{: style="format %c)"}
+{:phases: counter="phases" style="format %c)"}
 
-* Phase 1 ({{phase1}}) is responsible for calculating the degree of preference
-   for each route received from a peer.
+{: phases}
+* Phase 1 ({{phase1}}) is responsible for calculating the degree of
+  preference for each route received from a peer.
 
-* Phase 2 ({{phase2}}) is invoked on completion of phase 1.  It is 
-  responsible for choosing the best route out of all those available for
-  each distinct NLRI, and for installing each chosen route into the
+* Phase 2 ({{phase2}}) is invoked on completion of phase 1.  It is
+  responsible for choosing the best route, out of all those available
+  for each distinct NLRI, and for installing each chosen route into the
   Loc-RIB. 
-  <!-- xxx implicit but not said, the selection is run across all
-   the Adj-RIBs-In -->
   
   The route chosen for installation into the Loc-RIB is sometimes
   referred to as the "best path" for that NLRI.
 
-* Phase 3 ({{phase3}}) is invoked after the Loc-RIB has been modified.  It is
-   responsible for disseminating routes in the Loc-RIB to each peer,
-   according to local policy. Route aggregation can optionally be
-   performed within this phase.
-   
-<!-- xxx we forgot (?) to say when we update the Routing Table -->
+The Candidate Selection Process determines which routes are available to
+Phase 3 for consideration for advertisement and maintains the
+corresponding information in Candidate-RIB-Out. The selection is
+governed by local policy; the implementation of this process is not
+specified by this document.
+
+{: phases}
+
+* Phase 3 ({{phase3}}) is responsible for applying export policy to
+  routes in Candidate-RIB-Out and updating the corresponding
+  Adj-RIBs-Out. It is invoked when changes to routing information,
+  policy, or peer state require those Adj-RIBs-Out to be updated. Route
+  aggregation can optionally be performed within this phase.
+{: phases}
 
 ### Phase 1: Calculation of Degree of Preference {#phase1}
 
-<!-- xxx should we cover import policy here? -->
-
 The Phase 1 decision function is invoked whenever the local BGP speaker
-receives, from a peer, an UPDATE message that advertises or withdraws
-routes.
-<!-- xxx where else would it receive the UPDATE from? -->
+receives an UPDATE message that advertises or withdraws routes.
 
 The Phase 1 decision function is a separate process, which completes
 when it has no further work to do.
@@ -4872,6 +4861,14 @@ the LOCAL_PREF attribute is taken as the degree of preference, or
 the local system computes the degree of preference of the route
 based on preconfigured policy information.  Note that the latter
 may result in formation of persistent routing loops.
+<!-- xxx I want to rewrite this more like:
+
+> If the route is learned from an internal peer, the degree of 
+preference is the value carried in the LOCAL_PREF attribute. If the
+local system uses policy to override or modify the received LOCAL_PREF,
+there is a risk that persistent forwarding loops could form.
+
+However, that is not part of the present exercise. -->
 
 > If the route is learned from an external peer, then the local BGP
 speaker computes the degree of preference based on preconfigured
@@ -4879,12 +4876,22 @@ policy information.  If the return value indicates the route is
 ineligible, the route MUST NOT serve as an input to the next phase
 of route selection; otherwise, the return value MUST be used as
 the LOCAL_PREF value in any propagation of the route into IBGP.
-<!-- xxx I question whether this is really the set of operations
- done by current implementations. I guess it might be, but it
- sounds very state-of-the-art 1993 to me. -->
+<!-- xxx similarly, I want to rewrite this like,
 
-> The exact nature of this policy information and the computation
+> For routes learned from external peers, local policy determines
+eligibility and, for eligible routes, the degree of preference. If
+ineligible, it MUST NOT serve as input to the next phase of route
+selection. 
+
+Again, not part of the present exercise. -->
+
+> The exact nature of the policy information and the computation
 involved is a local matter.
+
+Routes that remain eligible following Phase 1 processing are made
+available to Phase 2 through the post-policy Adj-RIB-In. Routes that are
+ineligible or have been withdrawn are removed from the post-policy
+Adj-RIB-In, if present there.
 
 ###  Phase 2: Route Selection {#phase2}
 
@@ -4901,68 +4908,29 @@ completion.
 If the next-hop information associated with a route ({{nexthoprules}})
 is not resolvable, or would become unresolvable if the route were
 installed in the Routing Table, the route MUST be excluded from the
-Phase 2 decision function.
-<!-- xxx here's the first mention of the routing table. Also, the
- "or would ... if" language is gloriously vague. 
- No, really, it's the very first occurrence of the string "routing
- table" in the document. It just appears without fanfare or 
- definition. -->
- (Resolvability is detailed in the following subsection.)
+Phase 2 decision function. (Resolvability is detailed in the following
+subsection.)
 
 If the AS_PATH attribute of a BGP route contains an AS loop, the BGP
 route should be excluded from the Phase 2 decision function.  AS loop
-detection is done by scanning the full AS path (as specified in the
+detection is done by scanning the full AS path (as represented in the
 AS_PATH attribute), and checking that the autonomous system number of
-<!-- xxx represented, not specified -->
 the local system does not appear in the AS path.  Operations of a BGP
 speaker that is configured to accept routes with its own autonomous
 system number in the AS path are outside the scope of this document.
 {{RFC7705}}, if used, documents variations on this procedure.
 
-It is critical that BGP speakers within an AS do not make conflicting
-decisions regarding route selection that would cause forwarding loops
-to occur.
-<!-- xxx say something about hop-by-hop here? -->
+For each distinct NLRI for which at least one eligible route exists in
+the Adj-RIBs-In, the local BGP speaker selects the route with the
+highest degree of preference. If multiple routes have the same highest
+degree of preference, the tie-breaking rules specified in
+{{phase2tiebreak}} are applied to select among them.
 
-For each distinct NLRI for which a route exists in the Adj-RIBs-In, the
-local BGP speaker identifies the route that:
-<!-- xxx s/a route exists/one or more routes exist/ 
- although I suppose "a route" isn't wrong. It doesn't say "one and
- only one" after all. -->
-
-{: style="format %c)"}
-
-* has the highest degree of preference of any route for that NLRI, or
-
-* is the only route, or
-
-* is selected as a result of the Phase 2 tie breaking rules
-   specified in {{phase2tiebreak}}.
-<!-- xxx this is basically where the first block in my diagram 
- appears, the one I called "Loc-RIB (In)". I don't think any 
- change in nomenclature is needed here. -->
-
-The local speaker SHALL then install that route in the Loc-RIB,
-replacing any route for that NLRI that is currently being
-held in the Loc-RIB.  When the new BGP route is installed in the
-Routing Table, care must be taken to ensure that existing routes for
-<!-- xxx when did the spec tell me the route was supposed to go
- from the RIB to the routing table? -->
-the same NLRI that are now considered invalid are removed from
-the Routing Table.  Whether the new BGP route replaces an existing
-non-BGP route in the Routing Table depends on the policy configured
-on the BGP speaker.
-<!-- xxx OK this is just wrong from the point of view of the model
- we've been working with. It would be right if it said "replaces ...
- in the FIB" -->
-<!-- xxx this ^ led to a fun dive into the history of "Routing 
- Table" and "FIB" in BGP and the IETF document set. There has been
- significant back-and-forth even within the BGP track alone. I
- don't think there is any world in which the above statement makes
- sense, though. The closest would be "Whether the new BGP route 
- becomes the active route in the Routing Table" but then that
- introduces "active route", another non-defined term. -->
-<!-- xxx ecmp -->
+The local speaker SHALL then install the selected route in the Loc-RIB,
+replacing any route for that NLRI currently held there. The BGP routes
+maintained in the Routing Table are kept consistent with the Loc-RIB,
+subject to local policy. Whether a BGP route is selected as the active
+route by the Routing Table depends on configured policy.
 
 The local speaker MUST determine the immediate next-hop address from the
 next-hop information associated with the selected route (see
@@ -4970,106 +4938,46 @@ next-hop information associated with the selected route (see
 cost to the selected route's next hop changes (where the next hop is
 resolved through an IGP route), Phase 2 Route Selection MUST be
 performed again.
-<!-- xxx that last sentence is IGP tracking and is a very small number
- of words to specify a very large amount of implementation complexity.
- Just saying. -->
 
-Notice that even though BGP routes do not have to be installed in the
-Routing Table with the immediate next-hop(s), implementations MUST take
-<!-- xxx I guess that is saying that you can ask the Routing Table to
- perform the recursion. As one does. -->
-care that, before any packets are forwarded along a BGP route, its
-associated next-hop {{nexthoprules}} address is resolved to the
-immediate (directly connected) next-hop address, and that this address
-(or multiple addresses) is finally used for actual packet forwarding.
-<!-- xxx this whole paragraph is a little weird. If an implementation
- *doesn't* "take care that", it just won't work. There's no need for
- the spec to say that. -->
-
-<!-- xxx the overloading of "next-hop" is causing pain here. I think
- it may be necessary to introduce a distinguished term that means "the 
- next hop as defined in {{nexthoprules}}". I strongly dislike "NH" for
- this purpose; it was OK in that subsection because it's well-contained
- but I don't want it to spread throughout the document. Noted for later
- work. -->
-<!-- xxx on rereading it doesn't seem so bad, and is pretty well 
- contained to just this subsection (so far). Maybe I'm just getting
- jaded though. -->
-
-Unresolvable routes SHALL be removed from the Loc-RIB and the routing
-table.  However, corresponding unresolvable routes SHOULD be kept in
-the Adj-RIBs-In (in case they become resolvable).
-<!-- xxx "routing table" should be uppercased, I suppose. Also, isn't
- removing them from the routing table a natural consequence of removing
- them from the Loc-RIB? So doesn't need to be said? If we're going to
- enumerate all the natural consequences then we'd also need to list the
- Ribs-Out. -->
+Unresolvable routes SHALL be removed from the Loc-RIB. However,
+corresponding unresolvable routes SHOULD be kept in the Adj-RIBs-In (in
+case they become resolvable).
 
 ####  Route Resolvability Condition
 
-As indicated in {{phase2}}, unresolvable routes are excluded from the
-Phase 2 decision process.  This ensures that only valid routes are
-installed in the Loc-RIB and Routing Table.
+As specified in {{phase2}}, unresolvable routes are ineligible for Phase
+2 route selection. For the AFI/SAFI defined in this document, BGP routes
+reference next hops that are network-layer addresses. These addresses
+are not necessarily directly reachable by the BGP speaker. For a route
+to be usable for forwarding, its next-hop information needs to resolve
+to a usable lower-layer forwarding target, sometimes called an
+"adjacency". Examples include an interface connected to a point-to-point
+circuit, a Media Access Control (MAC) address on a shared medium, or a
+forwarding action associated with a tunnel.
 
-The route resolvability condition is as follows for AFI/SAFI
-defined in this document:
+Next-hop resolution uses the Routing Table to determine how the next-hop
+address can be reached. This can involve recursive lookup, in which a
+route matching the next-hop address specifies another intermediate
+address that must itself be resolved. For IP addresses, this lookup uses
+longest-prefix matching. Successful resolution ultimately identifies a
+usable forwarding target for the relevant network-layer protocol.
 
-1. A route Rte1, referencing only the intermediate network
-   address, is considered resolvable if the Routing Table contains
-   at least one resolvable route Rte2 that matches Rte1's
-   intermediate network address and is not recursively resolved
-   (directly or indirectly) through Rte1.  If multiple matching
-   routes are available, only the longest matching route is
-   considered. 
+A BGP route is considered unresolvable if its next-hop information
+cannot be successfully resolved using the Routing Table. This includes
+cases where recursive resolution encounters a cycle.
 
-2. Routes referencing interfaces (with or without intermediate
-   addresses) are considered resolvable if the referenced interface is
-   capable of forwarding traffic for the relevant Network Layer
-   protocol.
-   
-<!-- xxx add "any route not satisfying these conditions is considered
- unresolvable"? -->
+A BGP route is also considered unresolvable if installing it in the
+Routing Table would cause its next-hop information to become
+unresolvable, even if that information can be resolved using the Routing
+Table's current contents. In particular, installation of a route must
+not introduce a recursive dependency involving that route itself. Such
+dependencies are sometimes called "mutual recursion".
 
-BGP routes do not refer to interfaces, but can be resolved through
-the routes in the Routing Table that can be of both types (those that
-specify interfaces or those that do not).  IGP routes and routes to
-directly connected networks are expected to specify the outbound
-interface.  Static routes can specify the outbound interface, the
-intermediate address, or both.
-<!-- xxx I'm not at all sure this paragraph is staying in BGP's 
- lane when it talks about what IGPs, static, etc, "are expected" to
- do. -->
+<!-- The specific mechanisms used to perform next-hop resolution and
+detect recursive dependencies are implementation-dependent. -->
 
-Note that a BGP route is considered unresolvable in a situation where
-the BGP speaker's Routing Table contains no route matching the BGP
-route's next-hop information ({{nexthoprules}}).  Mutually recursive
-routes (routes resolving each other or themselves) also fail the
-resolvability check.
-<!-- xxx "note that" is unnecessarily wordy. -->
-<!-- xxx the "mutually recursive" sentence is redundant with point 1
- a few paragraphs up. -->
-<!-- xxx and so is the "contains no route matching" sentence. This
- whole paragraph is a reiteration of condition (1). Either we 
- should cut it, or make it clear it's a restatement, maybe something
- as blatant as "to restate the requirements of condition (1), above,"
- in place of the "note that" -->
-
-It is also important that implementations do not consider
-routes that would become unresolvable if they were installed in the
-Routing Table, even if their next-hop information is resolvable using
-the current contents of the Routing Table (an example of such routes
-would be mutually recursive routes).  This check ensures that a BGP
-speaker does not install routes in the Routing Table that will be
-removed and not used by the speaker.  Therefore, in addition to local
-Routing Table stability, this check also improves behavior of the
-protocol in the network.
-<!-- xxx I'm pretty sure this is also restatement. I also remember
- fixing the bug that led to it being written, so, maybe it's better
- to leave some of the redundancy in? -->
-
-Whenever a BGP speaker identifies a route that fails the
-resolvability check because of mutual recursion, an error message
-SHOULD be logged.
+Whenever a BGP speaker identifies a route that fails the resolvability
+check because of mutual recursion, an error message SHOULD be logged.
 
 ####  Breaking Ties (Phase 2) {#phase2tiebreak}
 
@@ -6578,6 +6486,24 @@ To do and/or not done:
 - Clean up listing flag bit 4 as deprecated. (Issue #260)
 
 ## Version 09
+
+- Added numerous XML comments to the source file as reminders for later
+  attention. These do not appear in the rendered document.
+
+- Introduced the conceptual pre-policy Adj-RIB-In, post-policy
+  Adj-RIB-In, Candidate-RIB-Out, and Candidate Selection Process. Added
+  a Conceptual Route Processing Model section at the beginning of the
+  BGP Route Processing section to explain their relationships and
+  accommodate different implementation architectures. This is not
+  intended to be a normative change, but it is a significant
+  restructuring and elaboration. The initial motivation was to resolve
+  several contradictions inherited from RFC 4271; see the cited issues
+  for details.
+  
+- Rewrote the Route Resolvability Condition section to generalize its
+  description of next-hop resolution and remove implementation-specific
+  details beyond the scope of BGP, such as how static routes are
+  represented.
 
 # TCP Options that May Be Used with BGP {#tcpopts}
 
