@@ -5112,55 +5112,34 @@ MUST NOT be enabled by default.
   CLUSTER_LIST ({{RFC4456}}). A route without a CLUSTER_LIST attribute
   is considered to have a CLUSTER_LIST length of zero.
   
-* Prefer the route received from the lowest peer address.
+* Select the route received over the BGP connection with the lowest
+  remote IP address.
 <!-- xxx nit: "... from the peer with the lowest address" although even
  that is not quite right; it's the peering session whose remote address
  is lowest. And what do we do if one peer is IPv4 and one peer is IPv6,
  do we need to define a sorting order? What do current implementations do? 
  Issue #274. -->
-<!-- xxx candidate replacement: Remove from consideration all routes
-other than those received over the BGP connection with the lowest remote
-IP address. -->
 {: tiebreak}
 
 ###  Phase 3: Route Dissemination {#phase3}
 
-The Phase 3 decision function is invoked on completion of Phase 2, or
-when any of the following events occur:
+The Phase 3 decision function is invoked when routes in the
+Candidate-RIB-Out have changed, when changes to export policy require an
+Adj-RIB-Out to be updated, or when a new BGP speaker connection has been
+established.
 
-{: style="format %c)"}
+The Phase 3 function is a separate process that completes when it has no
+further work to do.  The Phase 3 Routing Decision function is blocked
+from running while the Phase 2 decision function is in process.
 
-* when routes in the Loc-RIB to local destinations have changed
-
-* when locally generated routes learned by means outside of BGP
-   have changed
-<!-- both of the above would become when routes in the candidate-rib-out have changed -->
-
-* when a new BGP speaker connection has been established
-
-The Phase 3 function is a separate process that completes when it has
-no further work to do.  The Phase 3 Routing Decision function is
-blocked from running while the Phase 2 decision function is in
-process.
-
-All routes in the Loc-RIB are processed into Adj-RIBs-Out according to
-configured policy.  This policy MAY exclude a route in the Loc-RIB from
-<!-- xxx this is where the candidate-rib-out would be inserted -->
-being installed in a particular Adj-RIB-Out.  A route SHALL NOT be
-installed in the Adj-Rib-Out unless traffic to the destination
-identified by the route can be forwarded appropriately using the route's
-next-hop information ({{nexthoprules}}).  If a route to a particular
-<!-- xxx the above sentence looks almost identical to the resolvability
- condition. -->
-<!-- xxx possibly what this is actually trying to do (not well) is 
- impose a condition *analogous to* the resolvability condition, as a 
- post-hoc way of telling people who've implemented the protocol-centered
- model that they are not supposed to advertise routes that will lead
- to forwarding loops. -->
-destination is excluded from a particular Adj-RIB-Out, and if a route to
-that destination had previously been advertised from that Adj-RIB-Out,
-the previously advertised route in that Adj-RIB-Out MUST be withdrawn
-from service by means of an UPDATE message (see {{updatesend}}).
+All routes in the Candidate-RIB-Out are processed into Adj-RIBs-Out
+according to configured policy.  This policy MAY exclude a route in the
+Candidate-RIB-Out from being installed in a particular Adj-RIB-Out. If a
+route to a particular destination is excluded from a particular
+Adj-RIB-Out, and if a route to that destination had previously been
+advertised from that Adj-RIB-Out, the previously advertised route in
+that Adj-RIB-Out MUST be withdrawn from service by means of an UPDATE
+message (see {{updatesend}}).
 
 Routes SHALL NOT be added to an Adj-RIB-Out associated with an EBGP peer
 if no explicit Export Policy has been applied.
@@ -5168,16 +5147,8 @@ if no explicit Export Policy has been applied.
 Route aggregation techniques (see {{aggregating}}) may optionally be
 applied.
 
-Any local policy that results in routes being added to an Adj-RIB-Out
-without also being added to the local BGP speaker's forwarding table
-is outside the scope of this document.
-<!-- xxx two weird things here - first, it talks about "local policy"
- doing this, but it's not just local policy (though that's a thing),
- it's also architecture (protocol-centered). Second, now we're talking
- about the forwarding table instead of the routing table. -->
-
-When the updating of the Adj-RIBs-Out and the Routing Table is
-complete, the local BGP speaker runs the Update-Send process of {{updatesend}}.
+When the updating of the Adj-RIBs-Out is complete, the local BGP speaker
+runs the Update-Send process of {{updatesend}}.
 
 ### Overlapping Routes {#overlap}
 
