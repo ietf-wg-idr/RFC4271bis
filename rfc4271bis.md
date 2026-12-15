@@ -4861,6 +4861,7 @@ the LOCAL_PREF attribute is taken as the degree of preference, or
 the local system computes the degree of preference of the route
 based on preconfigured policy information.  Note that the latter
 may result in formation of persistent routing loops.
+
 <!-- xxx I want to rewrite this more like:
 
 > If the route is learned from an internal peer, the degree of 
@@ -4876,6 +4877,7 @@ policy information.  If the return value indicates the route is
 ineligible, the route MUST NOT serve as an input to the next phase
 of route selection; otherwise, the return value MUST be used as
 the LOCAL_PREF value in any propagation of the route into IBGP.
+
 <!-- xxx similarly, I want to rewrite this like,
 
 > For routes learned from external peers, local policy determines
@@ -5132,17 +5134,24 @@ The Phase 3 function is a separate process that completes when it has no
 further work to do.  The Phase 3 Routing Decision function is blocked
 from running while the Phase 2 decision function is in process.
 
-All routes in the Candidate-RIB-Out are processed into Adj-RIBs-Out
-according to configured policy.  This policy MAY exclude a route in the
-Candidate-RIB-Out from being installed in a particular Adj-RIB-Out. If a
-route to a particular destination is excluded from a particular
-Adj-RIB-Out, and if a route to that destination had previously been
-advertised from that Adj-RIB-Out, the previously advertised route in
-that Adj-RIB-Out MUST be withdrawn from service by means of an UPDATE
-message (see {{updatesend}}).
+Routes in the Candidate-RIB-Out are considered for inclusion in each
+Adj-RIB-Out according to configured policy. This policy MAY exclude a
+route in the Candidate-RIB-Out from being installed in a particular
+Adj-RIB-Out. 
+
+<!-- If a route previously advertised to a peer is no longer
+selected for inclusion in that peer's Adj-RIB-Out, it MUST be withdrawn
+from service by means of an UPDATE message (see {{updatesend}}).
+
+xxx I commented this out because it's the business of update-send, not
+phase 3, to decide what update messages to send. -->
 
 Routes SHALL NOT be added to an Adj-RIB-Out associated with an EBGP peer
 if no explicit Export Policy has been applied.
+
+Routes received from an IBGP peer SHALL NOT be added to an Adj-RIB-Out
+associated with another IBGP peer, except as permitted for BGP Route
+Reflectors by {{RFC4456}}.
 
 Route aggregation techniques (see {{aggregating}}) may optionally be
 applied.
@@ -5174,23 +5183,8 @@ in use.  If a more specific route is later withdrawn, the set of
 destinations described by the overlap will still be reachable using the
 less specific route.
 
-<!-- If a BGP speaker receives overlapping routes, the Decision Process
-MUST consider both routes based on the configured acceptance policy.
-If both a less and a more specific route are accepted, then the
-Decision Process MUST install, in Loc-RIB, either both the less and
-the more specific routes or aggregate the two routes and install, in
-Loc-RIB, the aggregated route, provided that the routes have matching
-next hop ({{nexthoprules}}) information. -->
-<!-- xxx this is clear, but I am relatively certain it's not implemented
- by anyone. I've raised Issue #214 and started a list conversation 
- proposing to delete it. -->
-
-If a BGP speaker chooses to aggregate, then it SHOULD <!-- MUST? --> add the
-ATOMIC_AGGREGATE attribute to the route.  <!-- This attribute is now
-primarily informational.  With the elimination of IP routing
-protocols that do not support classless routing, and the elimination
-of router and host implementations that do not support classless
-routing, there is no longer a need to de-aggregate. -->  Routes SHOULD
+If a BGP speaker chooses to aggregate, then it SHOULD add the
+ATOMIC_AGGREGATE attribute to the route.  Routes SHOULD
 NOT be de-aggregated.  In particular, a route that carries the
 ATOMIC_AGGREGATE attribute MUST NOT be de-aggregated.  That is, the
 NLRI of this route cannot be made more specific.  Forwarding along such a
@@ -5199,68 +5193,43 @@ ASes listed in the AS_PATH attribute of the route.
 
 ##  Update-Send Process {#updatesend}
 
-The Update-Send process is responsible for advertising UPDATE
-messages to all peers.  It distributes the routes chosen
-by the Decision Process to other BGP speakers, which may be located
-in either the same autonomous system or a neighboring autonomous
-system.
+The Update-Send process is responsible for communicating changes to the
+Adj-RIBs-Out to their associated peers, using UPDATE messages.
 
-When a BGP speaker receives an UPDATE message from an internal peer,
-the receiving BGP speaker SHALL NOT re-distribute the routing
-information contained in that UPDATE message to other internal peers
-(unless the speaker acts as a BGP Route Reflector {{RFC4456}}).
+When a route is added to an Adj-RIB-Out, or replaces a previously
+advertised route, Update-Send advertises the route using an UPDATE
+message. When a previously advertised route is no longer present in the
+Adj-RIB-Out, Update-Send withdraws it.
 
-As part of Phase 3 of the route selection process, the BGP speaker has
-updated its Adj-RIBs-Out.  All newly installed routes and all routes
-removed from the Adj-RIBs-Out for which there is no replacement route
-SHALL be communicated to peers by means of one or more UPDATE
-messages.
-<!-- xxx this paragraph glosses over some subtleties that implementations
- deal with, largely summarized as "state compression". The actual 
- requirement is something more like "do whatever update operations
- have to be done in order to make the neighbor's adj-rib-in match
- our adj-rib-out." I guess if we make the simplifying assumption that
- the update-send process runs to completion (peer is fully synchronized)
- before Phase 3 can run again, then maybe this works, although I don't
- *think* the spec imposes that constraint. If that constraint doesn't
- exist, then consider the example where route A is installed in the
- adj-rib-out, and advertised to the peer. Later, route A is removed
- from the adj-rib-out. Before the withdrawal can be formed, the 
- adj-rib-out is updated yet again, and A is re-added. One might
- naively consider A to be "newly added" and in need of advertisement.
- In point of fact, it doesn't have to be advertised. 
- 
- This is basically what the next paragraph is saying, in fact, but 
- if read without knowing the subtext, the two paragraphs appear to be
- in conflict. (And one is a MUST and the other "only" a SHOULD.) -->
-
-A BGP speaker SHOULD NOT advertise a given BGP route from
-its Adj-RIB-Out if it would produce an UPDATE message containing the
-same BGP route as was previously advertised.
-
-Any Loc-RIB routes that are no longer eligible for use SHALL be removed.
-<!-- xxx this doesn't say removed from *what*. -->
-Changes to the reachable destinations within its own autonomous system
-SHALL also be advertised in an UPDATE message.
-<!-- xxx what does this mean?!? Issue #215 -->
-<!-- xxx at minimum the "changes" sentence is a different topic than the
- "shall be removed" sentence so should be a different paragraph. But I
- think it also needs to be expanded in light of the architectural discussion. -->
+Changes to an Adj-RIB-Out that are superseded before the associated
+UPDATE messages have been sent need not result in separate UPDATE
+messages. Only the most recent state needs to be advertised. 
+<!-- xxx see my comment below in {#mrai} about where to document/
+mandate state compression. -->
 
 If, due to the limits on the maximum size of an UPDATE message (see
 {{msgformat}}), a single route doesn't fit into the message, the BGP
 speaker MUST NOT advertise the route to its peers and MAY choose to log
-an error locally.  If the affected route has previously been advertised,
-that route MUST be withdrawn.
-<!-- xxx should be "route for that NLRI" or some such, not "the affected
- route", per se-->
+an error locally.  If a route with NLRI matching that of the affected
+route has been advertised and not subsequently withdrawn, that route
+MUST be withdrawn.
 
 ###  Controlling Routing Traffic Overhead
 
 BGP includes several mechanisms that can reduce the volume of routing
 information exchanged between speakers and the processing required to
-handle it. These mechanisms include rate limiting of route
-advertisements and route aggregation.
+handle it. These mechanisms include state compression, rate limiting of
+route advertisements, and route aggregation.
+
+#### State Compression
+
+The potential elision of intermediate states described in {{updatesend}}
+is sometimes referred to as "state compression". The conditions to allow
+it to occur can arise in several ways, including if the peer is
+consuming UPDATEs more slowly than the local system can generate them
+(in which case, the transport may flow-block), if there is a resource
+constraint on the local system, or as a consequence of the timers
+discussed in the next subsection.
 
 #### Frequency of Route Advertisement {#mrai}
 
@@ -5291,8 +5260,10 @@ times while awaiting the expiration of
 MinRouteAdvertisementIntervalTimer, the last route selected SHALL be
 advertised at the end of MinRouteAdvertisementIntervalTimer, and the 
 intermediate selections SHALL NOT be advertised.
-<!-- xxx this is state compression. it also relates back to my long
- comment on the previous subsection. -->
+<!-- xxx this is basically redundant with update-send's state 
+compression paragraph, except it's made mandatory whereas update-send
+is written without 2119 keywords. Possibly, upgrade update-send to have
+2119 keywords, and delete this. -->
 
 ####  Frequency of Route Origination {#freqoforigination}
 
@@ -5300,7 +5271,7 @@ The parameter MinASOriginationIntervalTimer determines the minimum
 amount of time that must elapse between successive advertisements of
 changes originating within the advertising BGP speaker's autonomous
 system.
-<!-- xxx i wonder if anyone implements this -->
+<!-- xxx Issue #279. This section tentatively to be deleted. -->
 
 ### Aggregating Routing Information {#aggregating}
 
@@ -5311,7 +5282,7 @@ reduce the amount of routing information that will be placed in the
 Adj-RIBs-Out.
 
 Aggregation reduces the amount of information that a BGP speaker must
-store and exchange with other BGP speakers. Routes can be aggregated by
+exchange with other BGP speakers. Routes can be aggregated by
 combining the destination sets identified by their NLRI and by deriving
 path attributes for the resulting route according to the following
 procedure. For the AFI/SAFI defined in this document, aggregation
@@ -5393,6 +5364,7 @@ AGGREGATOR:
 
 ##  Route Selection Criteria
 
+<!-- xxx issue #280 -->
 Generally, additional rules for comparing routes among several
 alternatives are outside the scope of this document.  There are two
 exceptions:
@@ -5413,28 +5385,18 @@ exceptions:
   that are unstable can be "penalized" (e.g., by using the
   procedures described in {{?RFC2439}}).
 <!-- xxx "will require experience". OK, we've had 20 years of 
- experience, I think we have to rewrite this now. -->
+ experience; I think we have to rewrite this now. -->
 
 ## Originating BGP routes
 
-<!-- xxx this is an obvious target for revision. I'm imagining this
- to be the place where the "getting between input and output" 
- part of my sketch comes into its own. -->
-
 A BGP speaker may originate BGP routes by injecting routing
 information acquired by some other means (e.g., via an IGP) into BGP.
-A BGP speaker that originates BGP routes assigns the degree of
-preference (e.g., according to local configuration) to these routes
-by passing them through the Decision Process (see {{decision}}).
-<!-- xxx except the decision process isn't written that way; phase 1
- says it runs "whenever the local BGP speaker receives, from a peer, an
- UPDATE message" -->
-These routes MAY also be distributed to other BGP speakers within the
-local AS as part of the update process (see {{updatesend}}).  The
-<!-- xxx s/update/Update-Send/ -->
-decision of whether to distribute non-BGP acquired routes within an
-AS via BGP depends on the environment within the AS (e.g., type of
-IGP) and SHOULD be controlled via configuration.
+Such routes are placed in the Candidate-RIB-Out for consumption by
+Phase 3, see {{decision}}.
+
+The details of how routes are selected for injection are beyond
+the scope of this specification; see discussion in
+{{conceptual_candidate}}.
 
 # BGP Timers {#timers}
 
