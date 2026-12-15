@@ -4796,15 +4796,6 @@ Route selection then consists of the individual application of the
 degree of preference function to each route, followed by the choice of
 the one with the highest degree of preference.
 
-The Decision Process is responsible for:
-
-- selection of routes to be installed in the Routing Table for local
-  use by the speaker
-
-- selection of routes to be advertised to other BGP peers
-
-- route aggregation
-
 Routes contained in an Adj-RIB-In associated with an EBGP peer SHALL NOT
 be considered eligible in the Decision Process if no explicit Import
 Policy has been applied.
@@ -5125,10 +5116,8 @@ MUST NOT be enabled by default.
 
 ###  Phase 3: Route Dissemination {#phase3}
 
-The Phase 3 decision function is invoked when routes in the
-Candidate-RIB-Out have changed, when changes to export policy require an
-Adj-RIB-Out to be updated, or when a new BGP speaker connection has been
-established.
+The Phase 3 decision function is invoked when changes to routing
+information, policy, or peer state require an Adj-RIB-Out to be updated.
 
 The Phase 3 function is a separate process that completes when it has no
 further work to do.  The Phase 3 Routing Decision function is blocked
