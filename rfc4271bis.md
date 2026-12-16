@@ -188,6 +188,10 @@ for interoperability and is described in {{nlrilegacy}}.
 This section provides definitions for terms that have a specific
 meaning to the BGP protocol and that are used throughout the text.
 
+Active Route:
+  : The route selected to be used for forwarding lookups. See
+    {{conceptual_input}}.
+    
 Adj-RIB-In:
   : The Adj-RIBs-In contain unprocessed routing information that 
     has been advertised to the local BGP speaker by its peers.
@@ -445,11 +449,10 @@ destination sets as IP prefixes, relationships among their NLRI are
 hierarchical, with less-specific prefixes containing more-specific
 prefixes.
 
-In the context of this document, we assume that a BGP speaker
-advertises to its peers only those routes that it uses itself (in
-this context, a BGP speaker is said to "use" a BGP route if it is the
-most-preferred BGP route and is used in forwarding).  All other cases
-are outside the scope of this document.
+A BGP speaker's advertisements need to be consistent with its forwarding
+behavior to avoid forwarding loops and other reachability failures. One
+way to achieve this is to advertise only routes that the speaker itself
+uses for forwarding, although other approaches are possible.
 
 The functionality documented in this specification supports the
 destination-based forwarding paradigm, which assumes that a router forwards
@@ -566,8 +569,7 @@ previously advertised route is no longer available for use:
   procedure ({{nlrilegacy}}), thus marking the associated route as no
   longer available for use,
 
-* a replacement route with the same NLRI can be advertised, or
-<!-- xxx s/same/matching/ -->
+* a replacement route with matching NLRI can be advertised, or
 
 * the BGP speaker connection can be closed, which implicitly
    removes all routes the pair of speakers had advertised to each
@@ -576,18 +578,13 @@ previously advertised route is no longer available for use:
 
 Changing the attribute(s) of a route is accomplished by advertising a
 replacement route.  The replacement route carries new (changed)
-attributes and has the same NLRI as the original route.
-<!-- xxx s/same/matching/ --> 
+attributes and has NLRI matching that of the original route.
 
 ## Routing Information Base {#rib}
 
 The Routing Information Base (RIB) within a BGP speaker consists of
 four distinct parts:
 
-<!-- xxx consider whether to xref as relevant, e.g. Phase 1, Phase 2,
- etc. The only reason I can think of not to, is to avoid disrupting
- the reader's flow. -->
- 
 {:ribparts: counter="ribparts" style="format %c)"}
 
 {: ribparts}
@@ -1700,9 +1697,8 @@ taken.  A BGP speaker MUST be able to support disabling the
 advertisement of third-party NHs in order to handle environments where
 third-party next hops may not be directly reachable.
 
-A route originated by a BGP speaker SHALL NOT be advertised to a peer
-using an address of that peer as NH.  A BGP speaker SHALL NOT install a
-route with itself as the NH.
+A route SHALL NOT be advertised to a peer using an address of that peer
+as NH.  A BGP speaker SHALL NOT install a route with itself as the NH.
 
 The NH is used by the BGP speaker to determine the actual outbound
 interface and immediate next-hop address used to forward transit packets
@@ -4985,7 +4981,7 @@ and those received from external peers.
 <!-- xxx ecmp -->
 
 The tie-breaking algorithm begins by considering all equally
-preferable routes for the same NLRI, and then selects routes to
+preferable routes with matching NLRI, and then selects routes to
 be removed from consideration.  The algorithm terminates as soon as
 only one route remains in consideration.  The criteria MUST be
 applied in the order specified.
@@ -5130,13 +5126,6 @@ Adj-RIB-Out according to configured policy. This policy MAY exclude a
 route in the Candidate-RIB-Out from being installed in a particular
 Adj-RIB-Out. 
 
-<!-- If a route previously advertised to a peer is no longer
-selected for inclusion in that peer's Adj-RIB-Out, it MUST be withdrawn
-from service by means of an UPDATE message (see {{updatesend}}).
-
-xxx I commented this out because it's the business of update-send, not
-phase 3, to decide what update messages to send. -->
-
 Routes SHALL NOT be added to an Adj-RIB-Out associated with an EBGP peer
 if no explicit Export Policy has been applied.
 
@@ -5251,10 +5240,7 @@ times while awaiting the expiration of
 MinRouteAdvertisementIntervalTimer, the last route selected SHALL be
 advertised at the end of MinRouteAdvertisementIntervalTimer, and the 
 intermediate selections SHALL NOT be advertised.
-<!-- xxx this is basically redundant with update-send's state 
-compression paragraph, except it's made mandatory whereas update-send
-is written without 2119 keywords. Possibly, upgrade update-send to have
-2119 keywords, and delete this. -->
+<!-- xxx Issue #282 proposes to move the mandate to Update-Send. -->
 
 ####  Frequency of Route Origination {#freqoforigination}
 
@@ -6401,9 +6387,6 @@ To do and/or not done:
 
 ## Version 09
 
-- Added numerous XML comments to the source file as reminders for later
-  attention. These do not appear in the rendered document.
-
 - Introduced the conceptual pre-policy Adj-RIB-In, post-policy
   Adj-RIB-In, Candidate-RIB-Out, and Candidate Selection Process. Added
   a Conceptual Route Processing Model section at the beginning of the
@@ -6412,13 +6395,68 @@ To do and/or not done:
   intended to be a normative change, but it is a significant
   restructuring and elaboration. The initial motivation was to resolve
   several contradictions inherited from RFC 4271; see the cited issues
-  for details.
+  for details. (Issue #86)(Issue #99)
   
+As part of this:
+
+- Distinguished route selection for forwarding from route selection for
+  advertisement, accommodating both Routing Table Centered and Protocol
+  Centered implementation models.
+
+- Clarified the division of responsibility among Candidate Selection,
+  Phase 3, and Update-Send. In particular, Phase 3 determines the
+  contents of Adj-RIBs-Out, while Update-Send communicates changes to
+  those contents.
+  
+- Made state compression clearer in Update-Send.
+  
+- Reworked the treatment of locally originated routes to enter the
+  advertisement process through Candidate-RIB-Out, without requiring
+  them to pass through Phases 1 and 2.
+
+- Replaced the assumption that BGP speakers advertise only routes they
+  use for forwarding with a discussion of forwarding consistency that
+  accommodates different implementation architectures.
+
 - Rewrote the Route Resolvability Condition section to generalize its
   description of next-hop resolution and remove implementation-specific
   details beyond the scope of BGP, such as how static routes are
   represented.
 
+Other changes tracked separately:
+
+- Added numerous XML comments to the source file as reminders for later
+  attention. These do not appear in the rendered document.
+  
+- Added a definition of "active route". (Issue #68)
+
+- Added a definition of "routing table". (Issue #172)
+
+- Corrected colloquial use of "route" in several places. According to
+  our definition (inherited from 4271) a route is the pairing of an
+  NLRI with a set of path attributes. This means that some references
+  to "route" weren't technically right. Rewrote generally in terms of
+  "route with matching NLRI". (Issue #267)
+
+- Scrubbed "same NLRI" or "equal NLRI" references, generally
+  replacing them with some variation of "matching NLRI". (Issue #272)
+
+- In the tie-breaks, clarify "lowest peer address" -- it's really
+  the peer's TCP endpoint address. (Issue #274, partial)
+
+- Removed paragraph about what subsystem does route recursion for
+  forwarding purposes -- this is not a BGP protocol matter. (Issue #276)
+
+- Removed the Phase 3 requirement that advertised routes be forwardable 
+  according to the Routing Table. Whether to introduce explicit FIB 
+  synchronization requirements remains open. (Issue #234)
+  (Issue #278, partial)
+
+- In next hop rules, the spec used to say that a route the speaker
+  originated must not be sent to the peer with that peer's address
+  as next hop. Updated it to say this restriction applies to all
+  routes, including propagated ones. (Issue #281)
+  
 # TCP Options that May Be Used with BGP {#tcpopts}
 
 If a local system TCP user interface supports the TCP PUSH function,
