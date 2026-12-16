@@ -584,6 +584,10 @@ attributes and has the same NLRI as the original route.
 The Routing Information Base (RIB) within a BGP speaker consists of
 four distinct parts:
 
+<!-- xxx consider whether to xref as relevant, e.g. Phase 1, Phase 2,
+ etc. The only reason I can think of not to, is to avoid disrupting
+ the reader's flow. -->
+ 
 {:ribparts: counter="ribparts" style="format %c)"}
 
 {: ribparts}
@@ -591,11 +595,11 @@ four distinct parts:
 * Adj-RIBs-In: 
    The pre-policy Adj-RIBs-In store routing information received from
    peers before application of import policy. Their contents represent
-   routes that are available to Phase 1.
+   routes that are available to Phase 1 of the Decision Process.
    
    The post-policy Adj-RIBs-In store routing information after it has
    been processed by Phase 1. Their contents represent routes that are
-   available as input to Phase 2 of the Decision Process.
+   available as input to Phase 2.
    
    Collectively, these are referred to as the Adj-RIBs-In. 
    
@@ -4609,10 +4613,11 @@ the Routing Table. Other routing protocols and sources, including IGPs,
 static configuration, and directly connected networks, also provide
 routing information to the Routing Table.
 
-The Routing Table selects routes for forwarding according to
+The Routing Table selects routes to be used for forwarding according to
 implementation-specific procedures. One common approach assigns
 configurable preferences to routes according to their source protocol. A
-route selected for forwarding is sometimes called an active route.
+route selected to be used for forwarding is sometimes called an active 
+route.
 
 The Routing Table is used to populate the Forwarding Information Base
 (FIB) with information derived from its active routes. Some
@@ -4692,13 +4697,13 @@ Candidate Selection Process selects among them. This selection is
 conceptually similar to the inter-protocol selection performed by the
 Routing Table, but it need not produce the same results.
 
-Routes selected by this process are placed in Candidate-RIB-Out. The
+Routes selected by this process are placed in the Candidate-RIB-Out. The
 origination of routes from other protocols into BGP is primarily
 controlled by redistribution configuration, although export policy can
 also affect which routes are ultimately advertised.
 
 In this model, advertisement selection and forwarding selection are not
-necessarily coupled. Consequently, advertised reachability and actual
+inherently coupled. Consequently, advertised reachability and actual
 forwarding behavior can differ. Implementations should take this
 possibility into consideration.
 
@@ -4884,7 +4889,7 @@ involved is a local matter.
 Routes that remain eligible following Phase 1 processing are made
 available to Phase 2 through the post-policy Adj-RIB-In. Routes that are
 ineligible or have been withdrawn are removed from the post-policy
-Adj-RIB-In, if present there.
+Adj-RIB-In, if a route with matching NLRI is present there.
 
 ###  Phase 2: Route Selection {#phase2}
 
@@ -4965,9 +4970,6 @@ unresolvable, even if that information can be resolved using the Routing
 Table's current contents. In particular, installation of a route must
 not introduce a recursive dependency involving that route itself. Such
 dependencies are sometimes called "mutual recursion".
-
-<!-- The specific mechanisms used to perform next-hop resolution and
-detect recursive dependencies are implementation-dependent. -->
 
 Whenever a BGP speaker identifies a route that fails the resolvability
 check because of mutual recursion, an error message SHOULD be logged.
@@ -5191,7 +5193,7 @@ message. When a previously advertised route is no longer present in the
 Adj-RIB-Out, Update-Send withdraws it.
 
 Changes to an Adj-RIB-Out that are superseded before the associated
-UPDATE messages have been sent need not result in separate UPDATE
+UPDATE messages have been sent need not result in UPDATE
 messages. Only the most recent state needs to be advertised. 
 <!-- xxx see my comment below in {#mrai} about where to document/
 mandate state compression. -->
