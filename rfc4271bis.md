@@ -591,7 +591,7 @@ four distinct parts:
 
 * Adj-RIBs-In: 
    The pre-policy Adj-RIBs-In store routing information received from
-   peers before application of import policy. Their contents represent
+   peers before the application of import policy. Their contents represent
    routes that are available to Phase 1 of the Decision Process.
    
    The post-policy Adj-RIBs-In store routing information after it has
@@ -4595,10 +4595,10 @@ routing information is placed in the pre-policy Adj-RIB-In.
 <!-- xxx any xref for this part of the process? -->
 
 In Phase 1, import policy is applied, including calculation of the
-degree of preference, as described in {{phase1}}. Other import-policy
-operations can include modification of path attributes and route
-filtering. Routes that remain eligible after import policy processing
-are placed in the post-policy Adj-RIB-In. 
+degree of preference and route filtering, as described in {{phase1}}.
+Routes that remain eligible after import policy processing are placed in
+the post-policy Adj-RIB-In, potentially with modifications to their path
+attributes that have been specified by policy.
 
 Phase 2 of the Decision Process ({{phase2}}) considers the routes in all
 post-policy Adj-RIBs-In. For each distinct NLRI, it selects the best
@@ -4924,7 +4924,7 @@ The local speaker SHALL then install the selected route in the Loc-RIB,
 replacing any route for that NLRI currently held there. The BGP routes
 maintained in the Routing Table are kept consistent with the Loc-RIB,
 subject to local policy. Whether a BGP route is selected as the active
-route by the Routing Table depends on configured policy.
+route by the Routing Table depends on implementation and configured policy.
 
 The local speaker MUST determine the immediate next-hop address from the
 next-hop information associated with the selected route (see
@@ -5388,7 +5388,9 @@ BGP employs five timers: ConnectRetryTimer (see {{fsm}}), HoldTimer
 MinASOriginationIntervalTimer (see {{freqoforigination}}), and
 MinRouteAdvertisementIntervalTimer (see {{mrai}}).
 <!-- xxx perhaps five mandatory timers, and perhaps "has" instead of
- "employs". -->
+ "employs". 
+ jhaas adds, "Some emphasis that these things are per-session would also
+ be appreciated" -->
 
 Three optional timers MAY be supported: DelayOpenTimer, IdleHoldTimer
 and SendHoldTimer.  {{fsm}} describes their use.
