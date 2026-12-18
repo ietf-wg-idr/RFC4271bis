@@ -4664,6 +4664,12 @@ This stage determines which routes become available to Phase 3. The
 sources and selection procedures differ among implementations, as
 illustrated by the two models below.
 
+Regardless of the implementation model, this process is responsible for
+ensuring that relevant state changes are propagated to Phase 3. This
+means that if the selected candidate for a given NLRI changes, Phase 3
+is informed, and if there is no longer a selected candidate matching a
+given NLRI, Phase 3 is also informed.
+
 This specification does not prescribe how this selection is implemented,
 and other models besides those illustrated are possible.
 
@@ -4848,9 +4854,9 @@ specified by this document.
 
 * Phase 3 ({{phase3}}) is responsible for evaluating routes made 
   available to it by the Candidate Route Distribution Process to
-  determine if a given peer is eligible to them, then applying export
-  policy to them and updating the corresponding Adj-RIBs-Out. It is
-  invoked when changes to routing information, policy, or peer state
+  determine if a given peer is eligible to receive them, then applying
+  export policy to them and updating the corresponding Adj-RIBs-Out. It
+  is invoked when changes to routing information, policy, or peer state
   require those Adj-RIBs-Out to be updated. Route aggregation can
   optionally be performed within this phase.
 {: phases}
@@ -4940,13 +4946,18 @@ For each distinct NLRI for which at least one eligible route exists in
 the Adj-RIBs-In, the local BGP speaker selects the route with the
 highest degree of preference. If multiple routes have the same highest
 degree of preference, the tie-breaking rules specified in
-{{phase2tiebreak}} are applied to select among them.
+{{phase2tiebreak}} are applied to select among them. If no eligible
+route remains for a given NLRI, no route is selected for that NLRI.
 
-The local speaker SHALL then install the selected route in the Loc-RIB,
-replacing any route for that NLRI currently held there. The BGP routes
-maintained in the Routing Table are kept consistent with the Loc-RIB,
-subject to local policy. Whether a BGP route is selected as the active
-route by the Routing Table depends on implementation and configured policy.
+The local speaker SHALL install each selected route in the Loc-RIB,
+replacing any route with matching NLRI currently held there. If no
+route is selected for a given NLRI, any route with matching NLRI
+previously present in the Loc-RIB SHALL be removed.
+
+The BGP routes maintained in the Routing Table are kept consistent with
+the Loc-RIB, subject to local policy. Whether a BGP route is selected as
+the active route by the Routing Table depends on implementation and
+configured policy.
 
 The local speaker MUST determine the immediate next-hop address from the
 next-hop information associated with the selected route (see
