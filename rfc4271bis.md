@@ -189,7 +189,7 @@ This section provides definitions for terms that have a specific
 meaning to the BGP protocol and that are used throughout the text.
 
 Active Route:
-  : The route selected to be used for forwarding lookups. See
+  : The route selected by the Routing Table as its best route. See 
     {{conceptual_input}}.
     
 Adj-RIB-In:
@@ -343,8 +343,7 @@ Route:
     
   : BGP route identity is determined by the key contained in the NLRI. 
     In the address families defined by this document, the NLRI is an IP
-    address prefix that identifies a set of destinations, and the path
-    attributes describe a path to those destinations.
+    address prefix that identifies a set of destinations.
     
 Routing Table:
   : A database of routing information used by the local system for 
@@ -1697,8 +1696,9 @@ taken.  A BGP speaker MUST be able to support disabling the
 advertisement of third-party NHs in order to handle environments where
 third-party next hops may not be directly reachable.
 
-A route SHALL NOT be advertised to a peer using an address of that peer
-as NH.  A BGP speaker SHALL NOT install a route with itself as the NH.
+A route SHALL NOT be advertised to a peer using the remote IP address of
+the BGP connection as NH. A BGP speaker SHALL NOT install a route with
+itself as the NH.
 
 The NH is used by the BGP speaker to determine the actual outbound
 interface and immediate next-hop address used to forward transit packets
@@ -4736,6 +4736,38 @@ after the Adj-RIB-Out.
 ~~~~
 {: title="Conceptual Output Stage (simplified)"}
 
+~~~~ aasvg
+                        .------------.
+                ------>| Candidate    +-- - - - - -> Peer
+    Route              | Route        |       ...
+    Source(s)     ...  | Distribution +-- - - - - -> Peer
+                       | Process      |
+                - - -->|              +----+
+                        '------------'     |
+                                           |
+  +----------------------------------------+
+  |
+  | +- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -+
+  | |                     Phase 3                               |
+  |                                                         
+  | |                + - - - - - - - - - - - - - - - - - - - -+ |
+  |                  |              Adj-RIB-Out               | 
+  | |                                                           |
+  |                  |  +----------+             +---------+  |
+  | |   Peer-Specific   | Pre-     |   Export    | Post-   |    |
+  +---> Eligibility --->| Policy   +-> Policy -->| Policy  +------> Peer
+    |                |  | Adj-RIB- |             | Adj-RIB-|  |
+                        | Out      |             | Out     |    |
+    |                |  +----------+             +---------+  |
+                     + - - - - - - - - - - - - - - - - - - - -+ |
+    |                                                           |
+    +- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -+
+
+Note: The dashed arrows above represent additional instances of the
+pipeline and RIB views enclosed in the "Phase 3" box.
+~~~~
+{: title="Conceptual Output Stage"}
+
 ## UPDATE Message Handling {#updatemsg}
 
 An UPDATE message may be received only in the Established state.
@@ -4995,12 +5027,13 @@ as those described here.
 {:tiebreak: counter="tiebreak" style="format %c)"}
 
 {: tiebreak}
-
-* Remove from consideration all routes that are not tied for
-   having the smallest number of AS number occurrences present in their AS_PATH
-   attributes.  This number is sometimes called the "AS path length". 
-   Note that when counting this number, an AS_SET counts as 1, no matter
-   how many ASes are in the set.
+   
+* Remove from consideration all routes that are not tied for having the
+  smallest calculated AS_PATH length. The calculated AS_PATH length is
+  the quantity of AS numbers in segments of type AS_SEQUENCE, plus one
+  for each segment of type AS_SET, regardless of how many AS numbers
+  that segment contains. This calculation is modified by {{RFC5065}}
+  when BGP Confederations are used.
 
 * Remove from consideration all routes that are not tied for
    having the lowest Origin number in their Origin attribute.
@@ -5225,6 +5258,8 @@ withdraw routes for a given NLRI MUST be separated by at least
 MinRouteAdvertisementIntervalTimer.  An implementation MUST also provide
 an upper bound on the interval.
 <!-- xxx what does that last sentence mean? -->
+<!-- xxx see discussion in https://github.com/ietf-wg-idr/RFC4271bis/pull/283
+ and consider deleting this sentence later. -->
 
 Since fast convergence is needed within an autonomous system, either
 (a) the MinRouteAdvertisementIntervalTimer used for internal peers
@@ -5362,7 +5397,7 @@ exceptions:
   that are unstable can be "penalized" (e.g., by using the
   procedures described in {{?RFC2439}}).
 <!-- xxx "will require experience". OK, we've had 20 years of 
- experience; I think we have to rewrite this now. -->
+ experience; I think we have to rewrite this now. Issue #97 -->
 
 ## Originating BGP routes
 
@@ -6457,7 +6492,10 @@ Other changes tracked separately:
 - In next hop rules, the spec used to say that a route the speaker
   originated must not be sent to the peer with that peer's address
   as next hop. Updated it to say this restriction applies to all
-  routes, including propagated ones. (Issue #281)
+  routes, including propagated ones. Also narrowed the scope of
+  prohibited addresses to the peer's transport endpoint. This is a
+  nominally normative change, but is what implementations do anyway,
+  since the general "address of a peer" is not actionable. (Issue #281)
   
 # TCP Options that May Be Used with BGP {#tcpopts}
 
