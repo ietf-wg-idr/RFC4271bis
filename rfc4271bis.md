@@ -4730,11 +4730,11 @@ advertisements and withdrawals to the peer.
 
 ~~~~ aasvg
                         .------------.
-                ------>| Candidate    +-- - - - - -> Peer
+               ------> | Candidate    +-- - - - - --> Peer
     Route              | Route        |       ...
-    Source(s)     ...  | Distribution +-- - - - - -> Peer
+    Source(s)     ...  | Distribution +-- - - - - --> Peer
                        | Process      |
-                - - -->|              +----+
+               - - --> |              +----+
                         '------------'     |
                                            |
   +----------------------------------------+
@@ -4756,10 +4756,11 @@ advertisements and withdrawals to the peer.
     .............................................................
 
 Notes: 
-- The dashed arrows above represent additional instances of the
-  pipeline enclosed in the "Phase 3" box.
+- The dashed arrows terminating at "Peer" represent additional instances 
+  of the pipeline enclosed in the "Phase 3" box.
 - "Route Source(s)" are discussed in the Candidate Route Distribution 
-  Process subsection.
+  Process subsection.  The dashed arrow originating at "Route Source(s)" 
+  indicates that additional route sources are optional.
 - For simplicity, the Update-Send Process is omitted.
 ~~~~
 {: title="Conceptual Output Stage"}
