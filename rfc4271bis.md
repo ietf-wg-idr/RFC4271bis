@@ -4618,15 +4618,15 @@ The Routing Table is used to populate the Forwarding Information Base
 implementations do not maintain a FIB distinct from the Routing Table.
 
 ~~~~ aasvg
-      + - - - - - - - - - - - - - - - - - - - - - - - +
-      |                 Adj-RIB-In                    |
-                        
-      | +------------+               +-------------+  |
+      .................................................
+      :                 Adj-RIB-In                    :
+      :                                               :
+      : +------------+               +-------------+  :
 peer -->| Pre-Policy +--> Phase 1 -->| Post-Policy +-----+
-      | | Adj-RIB-In |    Policy     | Adj-RIB-In  |  |  |
-        +------------+               +-------------+     |
-      |                                               |
-      + - - - - - - - - - - - - - - - - - - - - - - - +  |
+      : | Adj-RIB-In |    Policy     | Adj-RIB-In  |  :  |
+      : +------------+               +-------------+  :  |
+      :                                               :  |
+      .................................................  |
                                                          |
                       +----------------------------------+
                       |
@@ -4739,27 +4739,28 @@ advertisements and withdrawals to the peer.
                                            |
   +----------------------------------------+
   |
-  | +- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -+
-  | |                     Phase 3                               |
-  |                                                         
-  | |                + - - - - - - - - - - - - - - - - - - - -+ |
-  |                  |              Adj-RIB-Out               | 
-  | |                                                           |
-  |                  |  +----------+             +---------+  |
-  | |   Peer-Specific   | Pre-     |   Export    | Post-   |    |
+  | .............................................................
+  | :                     Phase 3                               :
+  | :                                                           :
+  | :                .......................................... :
+  | :                :              Adj-RIB-Out               : :
+  | :                :                                        : :
+  | :                :  +----------+             +---------+  : :
+  | :   Peer-Specific   | Pre-     |   Export    | Post-   |  : :
   +---> Eligibility --->| Policy   +-> Policy -->| Policy  +------> Peer
-    |                |  | Adj-RIB- |             | Adj-RIB-|  |
-                        | Out      |             | Out     |    |
-    |                |  +----------+             +---------+  |
-                     + - - - - - - - - - - - - - - - - - - - -+ |
-    |                                                           |
-    +- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -+
+    :                :  | Adj-RIB- |             | Adj-RIB-|  : :
+    :                :  | Out      |             | Out     |  : :
+    :                :  +----------+             +---------+  : :
+    :                .......................................... :
+    :                                                           :
+    .............................................................
 
-Note: The dashed arrows above represent additional instances of the
-pipeline enclosed in the "Phase 3" box.
-
-Note: "Route Source(s)" are discussed in the Candidate Route 
-Distribution Process subsection.
+Notes: 
+- The dashed arrows above represent additional instances of the
+  pipeline enclosed in the "Phase 3" box.
+- "Route Source(s)" are discussed in the Candidate Route Distribution 
+  Process subsection.
+- For simplicity, the Update-Send Process is omitted.
 ~~~~
 {: title="Conceptual Output Stage"}
 
