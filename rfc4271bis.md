@@ -188,6 +188,10 @@ for interoperability and is described in {{nlrilegacy}}.
 This section provides definitions for terms that have a specific
 meaning to the BGP protocol and that are used throughout the text.
 
+Active Route:
+  : The route selected by the Routing Table as its best route. See 
+    {{conceptual_input}}.
+    
 Adj-RIB-In:
   : The Adj-RIBs-In contain unprocessed routing information that 
     has been advertised to the local BGP speaker by its peers.
@@ -332,12 +336,14 @@ Recognized:
     contains support for processing it according to its type code.
     
 Route:
-  : A unit of information that pairs an NLRI with an associated set 
-    of path attributes.  Route identity is determined by the key
-    contained in the NLRI.  In the address families defined by this
-    document, the NLRI is an IP address prefix that identifies a set of
-    destinations, and the path attributes describe a path to those
-    destinations.
+  : In the context of the BGP protocol, a unit of information that pairs
+    an NLRI with an associated set of path attributes. In other
+    contexts, particularly when discussing the Routing Table and other
+    routing protocols, "route" is used in its ordinary routing sense.
+    
+  : BGP route identity is determined by the key contained in the NLRI. 
+    In the address families defined by this document, the NLRI is an IP
+    address prefix that identifies a set of destinations.
     
 Routing Table:
   : A database of routing information used by the local system for 
@@ -442,11 +448,10 @@ destination sets as IP prefixes, relationships among their NLRI are
 hierarchical, with less-specific prefixes containing more-specific
 prefixes.
 
-In the context of this document, we assume that a BGP speaker
-advertises to its peers only those routes that it uses itself (in
-this context, a BGP speaker is said to "use" a BGP route if it is the
-most-preferred BGP route and is used in forwarding).  All other cases
-are outside the scope of this document.
+A BGP speaker's advertisements need to be consistent with its forwarding
+behavior to avoid forwarding loops and other reachability failures. One
+way to achieve this is to advertise only routes that the speaker itself
+uses for forwarding, although other approaches are possible.
 
 The functionality documented in this specification supports the
 destination-based forwarding paradigm, which assumes that a router forwards
@@ -545,9 +550,8 @@ Routes are advertised between BGP speakers in UPDATE messages.
 Multiple routes that have the same path attributes can be advertised
 in a single UPDATE message.
 
-Routes are stored in the Routing Information Bases (RIBs): namely,
-the Adj-RIBs-In, the Loc-RIB, and the Adj-RIBs-Out, as described in
-{{rib}}.
+Routes are stored in the Routing Information Bases (RIBs): namely, the
+Adj-RIBs-In, the Loc-RIB, and the Adj-RIBs-Out, as described in {{rib}}.
 
 If a BGP speaker chooses to re-advertise a route learned from a peer, it
 may modify its path attributes before advertising the resulting route to
@@ -563,7 +567,7 @@ previously advertised route is no longer available for use:
   procedure ({{nlrilegacy}}), thus marking the associated route as no
   longer available for use,
 
-* a replacement route with the same NLRI can be advertised, or
+* a replacement route with matching NLRI can be advertised, or
 
 * the BGP speaker connection can be closed, which implicitly
    removes all routes the pair of speakers had advertised to each
@@ -572,7 +576,7 @@ previously advertised route is no longer available for use:
 
 Changing the attribute(s) of a route is accomplished by advertising a
 replacement route.  The replacement route carries new (changed)
-attributes and has the same NLRI as the original route.
+attributes and has NLRI matching that of the original route.
 
 ## Routing Information Base {#rib}
 
@@ -584,32 +588,52 @@ three distinct parts:
 {: ribparts}
 
 * Adj-RIBs-In: 
-   The Adj-RIBs-In store unprocessed routing information learned
-   from inbound UPDATE messages that were received from other BGP
-   speakers.  Their contents represent routes that are available
-   as input to the Decision Process.
+   The pre-policy Adj-RIBs-In store routing information received from
+   peers before the application of import policy. Their contents represent
+   routes that are available to Phase 1 of the Decision Process.
+   
+   The post-policy Adj-RIBs-In store routing information after it has
+   been processed by Phase 1. Their contents represent routes that are
+   available as input to Phase 2.
+   
+   Collectively, these are referred to as the Adj-RIBs-In. 
+   
+   Where the distinction is not required for clarity, "pre-policy" and
+   "post-policy" are omitted. References to updating the Adj-RIB-In
+   generally concern the pre-policy view, while references to routes
+   available for selection generally concern the post-policy view.
 
 * Loc-RIB: 
    The Loc-RIB contains the routes selected by the local BGP speaker's
    Decision Process from the routing information contained in its
    Adj-RIBs-In, with local policy applied as part of the selection.
-   These are the routes that will be used by the local BGP speaker. The
-   next-hop information associated with each route must be resolvable
-   via the local BGP speaker's Routing Table.
+   These routes are available for installation into the Routing Table
+   and for consideration as candidates for advertisement. The next-hop
+   information associated with each route is required to be resolvable
+   as described in {{nexthoprules}}.
 
 * Adj-RIBs-Out: 
-   Each Adj-RIB-Out stores information the local BGP
-   speaker selected for advertisement to a given peer.  The routing
-   information stored in the Adj-RIBs-Out will be carried in the
-   local BGP speaker's UPDATE messages and advertised to its
+   The pre-policy Adj-RIBs-Out store information the local BGP speaker
+   selected as eligible to be considered for advertisement to a given
+   peer. Their contents represent routes made available by the Candidate
+   Route Distribution Process ({{conceptual_candidate}}) that have
+   passed peer-specific eligibility processing.
+
+   The post-policy Adj-RIBs-Out store information after it has been
+   processed by Phase 3 export policy. Their contents represent routes
+   that are available to the Update-Send process for advertisement to
    peers.
+   
+   Collectively, these are referred to as the Adj-RIBs-Out.
+   
+   Where the distinction is not required for clarity, "pre-policy" and
+   "post-policy" are omitted.
 {: ribparts}
 
 Although the conceptual model distinguishes between Adj-RIBs-In,
-Loc-RIB, and Adj-RIBs-Out, this neither implies nor requires that an
-implementation must maintain three separate copies of the routing
-information.  The choice of implementation (for example, 3 copies of
-the information vs 1 copy with pointers) is not constrained by the
+Loc-RIB, and Adj-RIBs-Out, this does not require implementations to
+maintain separate copies of routing information for each conceptual
+database. The choice of implementation is not constrained by the
 protocol.
 
 # Protocol Invariants {#invariants}
@@ -1672,9 +1696,9 @@ taken.  A BGP speaker MUST be able to support disabling the
 advertisement of third-party NHs in order to handle environments where
 third-party next hops may not be directly reachable.
 
-A route originated by a BGP speaker SHALL NOT be advertised to a peer
-using an address of that peer as NH.  A BGP speaker SHALL NOT install a
-route with itself as the NH.
+A route SHALL NOT be advertised to a peer using the remote IP address of
+the BGP connection as NH. A BGP speaker SHALL NOT install a route with
+itself as the NH.
 
 The NH is used by the BGP speaker to determine the actual outbound
 interface and immediate next-hop address used to forward transit packets
@@ -2111,7 +2135,7 @@ automatically.
 For example, a BGP speaker may need to terminate peering if it
 established peering to exchange IPv6 routes and determines that its peer
 does not support Multiprotocol Extensions for BGP-4 {{RFC4760}}.
-<!-- xxx the xref to 4760 is out of date -- it should be an internal
+<!-- xxx the xref to 4760 is out of date - it should be an internal
  section ref -->
 
 If the BGP speaker receives from its peer a capability that it does not
@@ -2297,7 +2321,7 @@ Flags conflicts with their specified values, then the attribute MUST be
 treated as malformed and the "treat-as-withdraw" approach used, unless
 the specification for the attribute mandates different handling for
 incorrect Attribute Flags.
-<!-- xxx this is a sudden transition -- we were talking about the
+<!-- xxx this is a sudden transition - we were talking about the
  header, now we're talking about the attributes -->
 
 If any attribute is received with its Optional bit clear, but is not
@@ -4546,8 +4570,202 @@ system:
 
 - changes its state to Idle.
 
-# UPDATE Message Handling {#updatemsg}
-<!-- xxx this title really undersells what this section is doing -->
+# BGP Route Processing
+
+## Conceptual Route Processing Model
+
+BGP route processing encompasses the receipt of routing information,
+route selection and installation, and the subsequent selection and
+advertisement of routes to peers. This process involves the logical
+databases introduced in {{routes_adv_store}}.
+
+In a hop-by-hop forwarding environment, inconsistent route-selection
+decisions among BGP speakers within an AS can cause forwarding loops.
+Therefore, BGP processing takes pains to produce consistent selection
+outcomes.
+
+This section provides a non-normative overview of route processing. The
+subsequent sections specify the detailed protocol requirements.
+
+### Input Stage {#conceptual_input}
+
+An UPDATE message received from a peer is decoded and validated, and its
+routing information is placed in the pre-policy Adj-RIB-In.
+
+In Phase 1, import policy is applied, including calculation of the
+degree of preference and route filtering, as described in {{phase1}}.
+Routes that remain eligible after import policy processing are placed in
+the post-policy Adj-RIB-In, potentially with modifications to their path
+attributes that have been specified by policy.
+
+Phase 2 of the Decision Process ({{phase2}}) considers the routes in all
+post-policy Adj-RIBs-In. For each distinct NLRI, it selects the best
+eligible route, if any, for installation in the Loc-RIB.
+
+The Loc-RIB provides its selected routes, also called "best paths," to
+the Routing Table. Other routing protocols and sources, including IGPs,
+static configuration, and directly connected networks, also provide
+routing information to the Routing Table.
+
+The Routing Table selects routes to be used for forwarding according to
+implementation-specific procedures. One common approach assigns
+configurable preferences to routes according to their source protocol. A
+route selected to be used for forwarding is sometimes called an active 
+route.
+
+The Routing Table is used to populate the Forwarding Information Base
+(FIB) with information derived from its active routes. Some
+implementations do not maintain a FIB distinct from the Routing Table.
+
+~~~~ aasvg
+      .................................................
+      :                 Adj-RIB-In                    :
+      :                                               :
+      : +------------+               +-------------+  :
+peer -->| Pre-Policy +--> Phase 1 -->| Post-Policy +-----+
+      : | Adj-RIB-In |    Policy     | Adj-RIB-In  |  :  |
+      : +------------+               +-------------+  :  |
+      :                                               :  |
+      .................................................  |
+                                                         |
+                      +----------------------------------+
+                      |
+                      v
+                .---------.
+peer - - - --> |           |
+               |           |
+peer - - - --> |  Phase 2  |    +-----------------------+
+               |   Route   +--->|        Loc-Rib        |
+   ...         | Selection |    | (contains best paths) |
+               |           |    +-----------+-----------+
+peer - - - --> |           |                |
+                '---------'                 v
+                                       +---------+
+                                       | Routing | <----- Other routing
+                                       |  Table  | <----- protocols
+                                       +----+----+        ...
+                                            |
+                                            v
+                                     +-------------+
+                                     |  Forwarding |
+                                     | Information | 
+                                     |     Base    |
+                                     +-------------+
+                              
+Note: The dashed arrows above represent additional instances of the
+Pre-Policy Adj-RIB-In -> Phase 1 Policy -> Post-Policy Adj-RIB-In
+pipeline.
+~~~~
+{: title="Conceptual Input Stage"}
+
+### Candidate Route Distribution Process {#conceptual_candidate}
+
+This stage determines which routes become available to Phase 3. The
+sources and selection procedures differ among implementations, as
+illustrated by the two models below.
+
+Regardless of the implementation model, this process is responsible for
+ensuring that relevant state changes are propagated to Phase 3. This
+means that if the selected candidate for a given NLRI changes, Phase 3
+is informed, and if there is no longer a selected candidate matching a
+given NLRI, Phase 3 is also informed.
+
+This specification does not prescribe how this selection is implemented,
+and other models besides those illustrated are possible.
+
+#### Routing Table Centered
+
+In this model, the candidates are the active routes selected by the
+Routing Table. There is no direct flow from the Loc-RIB to the
+Candidate Route Distribution Process.
+
+When an active route originates from a protocol other than BGP, it
+becomes a candidate for origination into BGP, subject to export policy.
+
+The Candidate Route Distribution Process performs no additional route
+selection, since that selection has already occurred in the Routing
+Table.
+
+#### Protocol Centered
+
+In this model, the Candidate Route Distribution Process considers the
+best BGP routes, found in the Loc-RIB, together with routes from other
+protocols selected for redistribution into BGP.
+
+When multiple candidate routes exist for a given destination, the
+Candidate Route Distribution Process selects among them. This selection
+is conceptually similar to the inter-protocol selection performed by the
+Routing Table, but it need not produce the same results.
+
+Routes selected by this process are made available to Phase 3. The
+origination of routes from other protocols into BGP is primarily
+controlled by redistribution configuration, although export policy can
+also affect which routes are ultimately advertised.
+
+In this model, advertisement selection and forwarding selection are not
+inherently coupled. Consequently, advertised reachability and actual
+forwarding behavior can differ. Implementations should take this
+possibility into consideration.
+
+### Output Stage
+
+The Candidate Route Distribution Process evaluates routes as described
+above. Its chosen routes are made available to Phase 3 of the Decision
+Process ({{phase3}}).
+
+For each Adj-RIB-Out, Phase 3 determines if routes offered by the
+Candidate Route Distribution Process are eligible to be included in the
+pre-policy Adj-RIB-Out. An example of why a route might not be eligible
+is the requirement that IBGP routes not be re-advertised to IBGP peers
+(other than in the case of route reflection). For each route included in
+the pre-policy Adj-RIB-Out, export policy determines which routes are to
+be advertised. Routes originated into BGP from other protocols acquire
+the necessary BGP path attributes, and existing BGP routes undergo any
+required attribute modifications. The resulting routes are placed in the
+corresponding post-policy Adj-RIBs-Out.
+
+When a post-policy Adj-RIB-Out changes, the Update-Send process
+({{updatesend}}) generates UPDATE messages to communicate the resulting
+advertisements and withdrawals to the peer.
+
+~~~~ aasvg
+                        .------------.
+               ------> | Candidate    +-- - - - - --> Peer
+    Route              | Route        |       ...
+    Source(s)     ...  | Distribution +-- - - - - --> Peer
+                       | Process      |
+               - - --> |              +----+
+                        '------------'     |
+                                           |
+  +----------------------------------------+
+  |
+  | .............................................................
+  | :                     Phase 3                               :
+  | :                                                           :
+  | :                .......................................... :
+  | :                :              Adj-RIB-Out               : :
+  | :                :                                        : :
+  | :                :  +----------+             +---------+  : :
+  | :   Peer-Specific   | Pre-     |   Export    | Post-   |  : :
+  +---> Eligibility --->| Policy   +-> Policy -->| Policy  +------> Peer
+    :                :  | Adj-RIB- |             | Adj-RIB-|  : :
+    :                :  | Out      |             | Out     |  : :
+    :                :  +----------+             +---------+  : :
+    :                .......................................... :
+    :                                                           :
+    .............................................................
+
+Notes: 
+- The dashed arrows terminating at "Peer" represent additional instances 
+  of the pipeline enclosed in the "Phase 3" box.
+- "Route Source(s)" are discussed in the Candidate Route Distribution 
+  Process subsection.  The dashed arrow originating at "Route Source(s)" 
+  indicates that additional route sources are optional.
+- For simplicity, the Update-Send Process is omitted.
+~~~~
+{: title="Conceptual Output Stage"}
+
+## UPDATE Message Handling {#updatemsg}
 
 An UPDATE message may be received only in the Established state.
 Receiving an UPDATE message in any other state is an error.  When an
@@ -4575,99 +4793,80 @@ the Adj-RIB-In, then the new route SHALL replace the older route in the
 Adj-RIB-In, thus implicitly withdrawing the older route from service.
 Otherwise, if the Adj-RIB-In has no such older route, the new route
 SHALL be placed in the Adj-RIB-In.
-<!-- xxx "associated with the same BGP session". If we say Adj-RIB-In
- is per-session (and maybe we need to make this clearer if so), then 
- these words are redundant. If wanted, the reader could still get a 
- gentle reminder through something like "... associated with the session's
- Adj-RIB-In" -->
 
-Once the BGP speaker updates the Adj-RIB-In, the speaker SHALL run
-its Decision Process.
+Once the BGP speaker updates the pre-policy Adj-RIB-In, the speaker
+SHALL run its Decision Process.
 
 ##  Decision Process {#decision}
 
-The Decision Process selects routes for subsequent advertisement by
-applying local policy to
-the routes stored in its Adj-RIBs-In.  The output of the Decision
-Process is the set of routes that will be advertised to peers; the
-selected routes will be stored in the local speaker's Adj-RIBs-Out,
-according to policy.
-<!-- xxx "for subsequent advertisement". First, it's not guaranteed
- they'll be advertised. Second, they aren't only used as input to 
- the Adj-RIB-Out (advertisement) but also to the Routing Table -> FIB -->
-<!-- xxx I think the whole para needs a rewrite. -->
-<!-- xxx Well, I guess taken in total, the Decision Process *does*
- do that, actually. But that's just *an* output, there's at least 
- one other output, which is export to the Routing Table. 
- ("selection of routes to be used locally by the speaker") -->
+The Decision Process processes routing information received from peers
+and, where applicable, from other sources. It applies import policy and
+produces a set of best paths. These best paths are made available to the
+Routing Table for consideration to be used locally by the speaker. They
+can also be considered for advertisement to peers.
 
-The BGP Decision Process described here is conceptual, and does not
-have to be implemented precisely as described, as long as the
-implementations support the described functionality and they exhibit
-the same externally visible behavior.
+The BGP Decision Process described here is conceptual, and does not have
+to be implemented precisely as described, as long as implementations
+support the described functionality, and exhibit the same externally
+visible behavior.
 
 The selection process is formalized by defining a function that takes
-the attributes of a given route as an argument and returns either (a)
-a non-negative integer denoting the degree of preference for the
-route, or (b) a value denoting that this route is ineligible to be
-installed in Loc-RIB and will be excluded from the next phase of
-route selection.
+the attributes of a given route as an argument and returns either a
+non-negative integer denoting the degree of preference for the route, or
+a value denoting that this route is ineligible to be installed in
+Loc-RIB and will be excluded from the next phase of route selection. The
+latter case is sometimes described as "filtering".
 
 **Important**: The function that calculates the degree of preference for
 a given route SHALL NOT use any of the following as its inputs: the
 existence of other routes, the non-existence of other routes, or the
 path attributes of other routes.  
 
-Route selection then consists of the
-individual application of the degree of preference function to each
-route, followed by the choice of the one with the highest
-degree of preference.
+Route selection then consists of the individual application of the
+degree of preference function to each route, followed by the choice of
+the one with the highest degree of preference.
 
-The Decision Process operates on routes contained in the Adj-RIBs-In,
-and is responsible for:
-
-- selection of routes to be used locally by the speaker
-<!-- xxx alternatively, installed in the Routing Table. In any
- case, "used locally" is a little vague. -->
-
-- selection of routes to be advertised to other BGP peers
-
-- route aggregation
-
-Routes contained in an Adj-RIB-In associated with an EBGP peer
-SHALL NOT be considered eligible in the Decision Process if no
-explicit Import Policy has been applied.
+Routes contained in an Adj-RIB-In associated with an EBGP peer SHALL NOT
+be considered eligible in the Decision Process if no explicit Import
+Policy has been applied.
 
 The Decision Process takes place in three distinct phases, each
 triggered by a different event:
 
-{: style="format %c)"}
+{:phases: counter="phases" style="format %c)"}
 
-* Phase 1 ({{phase1}}) is responsible for calculating the degree of preference
-   for each route received from a peer.
+{: phases}
+* Phase 1 ({{phase1}}) is responsible for calculating the degree of
+  preference for each route received from a peer.
 
-* Phase 2 ({{phase2}}) is invoked on completion of phase 1.  It is 
-  responsible for choosing the best route out of all those available for
-  each distinct NLRI, and for installing each chosen route into the
+* Phase 2 ({{phase2}}) is invoked on completion of phase 1.  It is
+  responsible for choosing the best route, out of all those available
+  for each distinct NLRI, and for installing each chosen route into the
   Loc-RIB. 
-  <!-- xxx implicit but not said, the selection is run across all
-   the Adj-RIBs-In -->
   
   The route chosen for installation into the Loc-RIB is sometimes
   referred to as the "best path" for that NLRI.
 
-* Phase 3 ({{phase3}}) is invoked after the Loc-RIB has been modified.  It is
-   responsible for disseminating routes in the Loc-RIB to each peer,
-   according to local policy. Route aggregation can optionally be
-   performed within this phase.
-   
-<!-- xxx we forgot (?) to say when we update the Routing Table -->
+The Candidate Route Distribution Process determines which routes are
+available to Phase 3 for consideration for advertisement. The selection
+is governed by local policy; the implementation of this process is not
+specified by this document.
+
+{: phases}
+
+* Phase 3 ({{phase3}}) is responsible for evaluating routes made 
+  available to it by the Candidate Route Distribution Process to
+  determine if a given peer is eligible to receive them, then applying
+  export policy to them and updating the corresponding Adj-RIBs-Out. It
+  is invoked when changes to routing information, policy, or peer state
+  require those Adj-RIBs-Out to be updated. Route aggregation can
+  optionally be performed within this phase.
+{: phases}
 
 ### Phase 1: Calculation of Degree of Preference {#phase1}
 
 The Phase 1 decision function is invoked whenever the local BGP speaker
-receives, from a peer, an UPDATE message that advertises or withdraws
-routes.
+receives an UPDATE message that advertises or withdraws routes.
 
 The Phase 1 decision function is a separate process, which completes
 when it has no further work to do.
@@ -4685,6 +4884,15 @@ the local system computes the degree of preference of the route
 based on preconfigured policy information.  Note that the latter
 may result in formation of persistent routing loops.
 
+<!-- xxx I want to rewrite this more like:
+
+> If the route is learned from an internal peer, the degree of 
+preference is the value carried in the LOCAL_PREF attribute. If the
+local system uses policy to override or modify the received LOCAL_PREF,
+there is a risk that persistent forwarding loops could form.
+
+However, that is not part of the present exercise. -->
+
 > If the route is learned from an external peer, then the local BGP
 speaker computes the degree of preference based on preconfigured
 policy information.  If the return value indicates the route is
@@ -4692,8 +4900,22 @@ ineligible, the route MUST NOT serve as an input to the next phase
 of route selection; otherwise, the return value MUST be used as
 the LOCAL_PREF value in any propagation of the route into IBGP.
 
-> The exact nature of this policy information and the computation
+<!-- xxx similarly, I want to rewrite this like,
+
+> For routes learned from external peers, local policy determines
+eligibility and, for eligible routes, the degree of preference. If
+ineligible, it MUST NOT serve as input to the next phase of route
+selection. 
+
+Again, not part of the present exercise. -->
+
+> The exact nature of the policy information and the computation
 involved is a local matter.
+
+Routes that remain eligible following Phase 1 processing are made
+available to Phase 2 through the post-policy Adj-RIB-In. Routes that are
+ineligible or have been withdrawn are removed from the post-policy
+Adj-RIB-In, if a route with matching NLRI is present there.
 
 ###  Phase 2: Route Selection {#phase2}
 
@@ -4710,51 +4932,34 @@ completion.
 If the next-hop information associated with a route ({{nexthoprules}})
 is not resolvable, or would become unresolvable if the route were
 installed in the Routing Table, the route MUST be excluded from the
-Phase 2 decision function.
+Phase 2 decision function. (Resolvability is detailed in the following
+subsection.)
 
 If the AS_PATH attribute of a BGP route contains an AS loop, the BGP
 route should be excluded from the Phase 2 decision function.  AS loop
-detection is done by scanning the full AS path (as specified in the
+detection is done by scanning the full AS path (as represented in the
 AS_PATH attribute), and checking that the autonomous system number of
-<!-- xxx represented, not specified -->
 the local system does not appear in the AS path.  Operations of a BGP
 speaker that is configured to accept routes with its own autonomous
 system number in the AS path are outside the scope of this document.
 {{RFC7705}}, if used, documents variations on this procedure.
 
-It is critical that BGP speakers within an AS do not make conflicting
-decisions regarding route selection that would cause forwarding loops
-to occur.
-<!-- xxx say something about hop-by-hop here? -->
+For each distinct NLRI for which at least one eligible route exists in
+the Adj-RIBs-In, the local BGP speaker selects the route with the
+highest degree of preference. If multiple routes have the same highest
+degree of preference, the tie-breaking rules specified in
+{{phase2tiebreak}} are applied to select among them. If no eligible
+route remains for a given NLRI, no route is selected for that NLRI.
 
-For each distinct NLRI for which a route exists in the Adj-RIBs-In, the
-local BGP speaker identifies the route that:
-<!-- xxx s/a route exists/one or more routes exist/ 
- although I suppose "a route" isn't wrong. It doesn't say "one and
- only one" after all. -->
+The local speaker SHALL install each selected route in the Loc-RIB,
+replacing any route with matching NLRI currently held there. If no
+route is selected for a given NLRI, any route with matching NLRI
+previously present in the Loc-RIB SHALL be removed.
 
-{: style="format %c)"}
-
-* has the highest degree of preference of any route for that NLRI, or
-
-* is the only route, or
-
-* is selected as a result of the Phase 2 tie breaking rules
-   specified in {{phase2tiebreak}}.
-
-The local speaker SHALL then install that route in the Loc-RIB,
-replacing any route for that NLRI that is currently being
-held in the Loc-RIB.  When the new BGP route is installed in the
-Routing Table, care must be taken to ensure that existing routes for
-the same NLRI that are now considered invalid are removed from
-the Routing Table.  Whether the new BGP route replaces an existing
-non-BGP route in the Routing Table depends on the policy configured
-on the BGP speaker.
-<!-- xxx ecmp -->
-<!-- xxx the Routing Table is different from the Loc-RIB and is a 
- point where 4271 is least clear, but that's because it's where the
- BGP protocol ends and the implementation-specific multiprotocol router
- begins. It would be nice to tighten this up somehow if we can. -->
+The BGP routes maintained in the Routing Table are kept consistent with
+the Loc-RIB, subject to local policy. Whether a BGP route is selected as
+the active route by the Routing Table depends on implementation and
+configured policy.
 
 The local speaker MUST determine the immediate next-hop address from the
 next-hop information associated with the selected route (see
@@ -4763,71 +4968,42 @@ cost to the selected route's next hop changes (where the next hop is
 resolved through an IGP route), Phase 2 Route Selection MUST be
 performed again.
 
-Notice that even though BGP routes do not have to be installed in the
-Routing Table with the immediate next-hop(s), implementations MUST take
-care that, before any packets are forwarded along a BGP route, its
-associated next-hop {{nexthoprules}} address is resolved to the
-immediate (directly connected) next-hop address, and that this address
-(or multiple addresses) is finally used for actual packet forwarding.
-<!-- xxx the overloading of "next-hop" is causing pain here. I think
- it may be necessary to introduce a distinguished term that means "the 
- next hop as defined in {{nexthoprules}}". I strongly dislike "NH" for
- this purpose; it was OK in that subsection because it's well-contained
- but I don't want it to spread throughout the document. Noted for later
- work. -->
-
-Unresolvable routes SHALL be removed from the Loc-RIB and the routing
-table.  However, corresponding unresolvable routes SHOULD be kept in
-the Adj-RIBs-In (in case they become resolvable).
+Unresolvable routes SHALL be removed from the Loc-RIB. However,
+corresponding unresolvable routes SHOULD be kept in the Adj-RIBs-In (in
+case they become resolvable).
 
 ####  Route Resolvability Condition
 
-As indicated in {{phase2}}, unresolvable routes are excluded from the
-Phase 2 decision process.  This ensures that only valid routes are
-installed in the Loc-RIB and Routing Table.
+As specified in {{phase2}}, unresolvable routes are ineligible for Phase
+2 route selection. For the AFI/SAFI defined in this document, BGP routes
+reference next hops that are network-layer addresses. These addresses
+are not necessarily directly reachable by the BGP speaker. For a route
+to be usable for forwarding, its next-hop information needs to resolve
+to a usable lower-layer forwarding target, sometimes called an
+"adjacency". Examples include an interface connected to a point-to-point
+circuit, a Media Access Control (MAC) address on a shared medium, or a
+forwarding action associated with a tunnel.
 
-The route resolvability condition is as follows for AFI/SAFI
-defined in this document:
+Next-hop resolution uses the Routing Table to determine how the next-hop
+address can be reached. This can involve recursive lookup, in which a
+route matching the next-hop address specifies another intermediate
+address that must itself be resolved. For IP addresses, this lookup uses
+longest-prefix matching. Successful resolution ultimately identifies a
+usable forwarding target for the relevant network-layer protocol.
 
-1. A route Rte1, referencing only the intermediate network
-   address, is considered resolvable if the Routing Table contains
-   at least one resolvable route Rte2 that matches Rte1's
-   intermediate network address and is not recursively resolved
-   (directly or indirectly) through Rte1.  If multiple matching
-   routes are available, only the longest matching route is
-   considered. 
+A BGP route is considered unresolvable if its next-hop information
+cannot be successfully resolved using the Routing Table. This includes
+cases where recursive resolution encounters a cycle.
 
-2. Routes referencing interfaces (with or without intermediate
-   addresses) are considered resolvable if the referenced interface is
-   capable of forwarding traffic for the relevant Network Layer
-   protocol.
+A BGP route is also considered unresolvable if installing it in the
+Routing Table would cause its next-hop information to become
+unresolvable, even if that information can be resolved using the Routing
+Table's current contents. In particular, installation of a route must
+not introduce a recursive dependency involving that route itself. Such
+dependencies are sometimes called "mutual recursion".
 
-BGP routes do not refer to interfaces, but can be resolved through
-the routes in the Routing Table that can be of both types (those that
-specify interfaces or those that do not).  IGP routes and routes to
-directly connected networks are expected to specify the outbound
-interface.  Static routes can specify the outbound interface, the
-intermediate address, or both.
-
-Note that a BGP route is considered unresolvable in a situation where
-the BGP speaker's Routing Table contains no route matching the BGP
-route's next-hop information ({{nexthoprules}}).  Mutually recursive
-routes (routes resolving each other or themselves) also fail the
-resolvability check.
-
-It is also important that implementations do not consider
-routes that would become unresolvable if they were installed in the
-Routing Table, even if their next-hop information is resolvable using
-the current contents of the Routing Table (an example of such routes
-would be mutually recursive routes).  This check ensures that a BGP
-speaker does not install routes in the Routing Table that will be
-removed and not used by the speaker.  Therefore, in addition to local
-Routing Table stability, this check also improves behavior of the
-protocol in the network.
-
-Whenever a BGP speaker identifies a route that fails the
-resolvability check because of mutual recursion, an error message
-SHOULD be logged.
+Whenever a BGP speaker identifies a route that fails the resolvability
+check because of mutual recursion, an error message SHOULD be logged.
 
 ####  Breaking Ties (Phase 2) {#phase2tiebreak}
 
@@ -4835,19 +5011,12 @@ In its Adj-RIBs-In, a BGP speaker may have several routes with
 matching NLRI and the same degree of preference.  The local
 speaker can select only one of these routes for inclusion in the
 associated Loc-RIB.  The local speaker considers all routes with the
-same degrees of preference, both those received from internal peers,
+highest degree of preference, both those received from internal peers
 and those received from external peers.
 <!-- xxx ecmp -->
 
-The following tie-breaking procedure assumes that, for each candidate
-route, all the BGP speakers within an autonomous system can ascertain
-the cost of a path (interior distance) to the next hop ({{nexthoprules}}) 
-of the route, and follow the same route selection algorithm.
-<!-- xxx this is a place where the hop-by-hop correctness assumption
- is closest to the surface. -->
-
 The tie-breaking algorithm begins by considering all equally
-preferable routes for the same NLRI, and then selects routes to
+preferable routes with matching NLRI, and then selects routes to
 be removed from consideration.  The algorithm terminates as soon as
 only one route remains in consideration.  The criteria MUST be
 applied in the order specified.
@@ -4861,12 +5030,13 @@ as those described here.
 {:tiebreak: counter="tiebreak" style="format %c)"}
 
 {: tiebreak}
-
-* Remove from consideration all routes that are not tied for
-   having the smallest number of AS numbers present in their AS_PATH
-   attributes.  This number is sometimes called the "AS path length". 
-   Note that when counting this number, an AS_SET counts as 1, no matter
-   how many ASes are in the set.
+   
+* Remove from consideration all routes that are not tied for having the
+  smallest calculated AS_PATH length. The calculated AS_PATH length is
+  the quantity of AS numbers in segments of type AS_SEQUENCE, plus one
+  for each segment of type AS_SET, regardless of how many AS numbers
+  that segment contains. This calculation is modified by {{RFC5065}}
+  when BGP Confederations are used.
 
 * Remove from consideration all routes that are not tied for
    having the lowest Origin number in their Origin attribute.
@@ -4877,6 +5047,7 @@ as those described here.
    neighboring AS is determined from the AS_PATH attribute).
    Routes that do not have the MULTI_EXIT_DISC attribute are
    considered to have the lowest possible MULTI_EXIT_DISC value.
+   ({{RFC5065}}, if used, modifies this procedure.)
 
 > This is also described in the following procedure:
 <!-- RFCEd: I wasn't sure how to get the indent right for the above. It's part of the previous paragraph, shouldn't get a new bullet, should get the same indent. Same for the later paragraphs that I've crudely indented. -->
@@ -4893,12 +5064,10 @@ value of route n's MULTI_EXIT_DISC attribute.  If route n has
 no MULTI_EXIT_DISC attribute, the function returns the lowest
 possible MULTI_EXIT_DISC value (i.e., 0).
 
-> Similarly, neighborAS(n) is a function that returns the
-neighbor AS from which the route was received.  If the route is
-learned via IBGP, and the other IBGP speaker didn't originate
-the route, it is the neighbor AS from which the other IBGP
-speaker learned the route.  If the AS_PATH attribute
-is either empty or begins with an AS_SET, it is the local AS.
+> Similarly, neighborAS(n) is a function that returns the neighboring AS
+associated with route n. If route n's AS_PATH is non-empty and begins
+with an AS_SEQUENCE, the function returns the leftmost AS number in that
+sequence. Otherwise, it returns the local AS.
 
 > If a MULTI_EXIT_DISC attribute is removed before re-advertising
 a route into IBGP, then comparison based on the received EBGP
@@ -4918,6 +5087,11 @@ Including the MULTI_EXIT_DISC of an EBGP-learned route in the
 comparison with an IBGP-learned route, then removing the
 MULTI_EXIT_DISC attribute, and advertising the route has been
 proven to cause route loops.
+<!-- xxx Issue #89 -->
+<!-- xxx Could potentially cut this all the way down to something
+like, "Removing MULTI_EXIT_DISC during IBGP propagation can result in
+inconsistent route-selection decisions among BGP speakers within an AS,
+potentially causing forwarding loops." -->
 
 > An implementation MAY provide a configuration option to consider
 MULTI_EXIT_DISC to be comparable regardless of the neighboring AS from
@@ -4930,16 +5104,16 @@ MUST NOT be enabled by default.
    EBGP.
 {: tiebreak}
 
-* Remove from consideration any routes with less-preferred
-   interior cost.  The interior cost of a route is determined by
-   calculating the metric to next hop ({{nexthoprules}}) for the 
-   route using the Routing Table.  If the route's next hop
-   ({{nexthoprules}}) is reachable, but no cost can be determined, that
-   route should remain in consideration, i.e. it is not considered to be
-   less-preferred. (Some implementations may choose to render this issue
-   moot by ensuring a cost can always be determined, by applying a
-   default value for routes that otherwise would have no cost. The
-   details of such a strategy are beyond the scope of this document.)
+* Remove from consideration any routes with less-preferred interior
+  cost.  The interior cost of a route is determined by calculating the
+  metric to the next hop ({{nexthoprules}}) for the route using the
+  Routing Table.  If the route's next hop is reachable, but no cost can
+  be determined, that route should remain in consideration, i.e. it is
+  not considered to be less-preferred. (Some implementations may choose
+  to render this issue moot by ensuring a cost can always be determined,
+  by applying a default value for routes that otherwise would have no
+  cost. The details of such a strategy are beyond the scope of this
+  document.)
 {: tiebreak}
 
 > This is also described in the following procedure.
@@ -4958,58 +5132,56 @@ MUST NOT be enabled by default.
 * Remove from consideration all routes other than the route that
   was advertised by the BGP speaker with the lowest BGP Identifier
   value. If a route carries the ORIGINATOR_ID attribute ({{RFC4456}}),
-  it should be treated as the BGP Identifier of the BGP speaker that has
-  advertised the route. ({{RFC5004}}, if used, modifies this rule.)
+  its value is used instead of the advertising speaker's BGP Identifier
+  for this comparison. ({{RFC5004}}, if used, modifies this rule.)
 
-* Prefer a route with the shorter CLUSTER_LIST ({{RFC4456}}) length.  
-  The CLUSTER_LIST length is zero if a route does not carry the
-  CLUSTER_LIST attribute.
+* Remove from consideration all routes that do not have the shortest 
+  CLUSTER_LIST ({{RFC4456}}). A route without a CLUSTER_LIST attribute
+  is considered to have a CLUSTER_LIST length of zero.
   
-* Prefer the route received from the lowest peer address.
+* Select the route received over the BGP connection with the lowest
+  remote IP address.
+<!-- xxx nit: "... from the peer with the lowest address" although even
+ that is not quite right; it's the peering session whose remote address
+ is lowest. And what do we do if one peer is IPv4 and one peer is IPv6,
+ do we need to define a sorting order? What do current implementations do? 
+ Issue #274. -->
 {: tiebreak}
 
 ###  Phase 3: Route Dissemination {#phase3}
 
-The Phase 3 decision function is invoked on completion of Phase 2, or
-when any of the following events occur:
+The Phase 3 decision function is invoked when changes to routing
+information, policy, or peer state require an Adj-RIB-Out to be updated.
 
-{: style="format %c)"}
+The Phase 3 function is a separate process that completes when it has no
+further work to do.  The Phase 3 Routing Decision function is blocked
+from running while the Phase 2 decision function is in process.
 
-* when routes in the Loc-RIB to local destinations have changed
+Routes made available by the Candidate Route Distribution Process are
+considered for inclusion in each pre-policy Adj-RIB-Out. Eligibility
+rules are applied to determine if a given route is able to be offered to
+a given peer. In particular, routes received from an IBGP peer SHALL NOT
+be added to an Adj-RIB-Out associated with another IBGP peer, except as
+permitted for BGP Route Reflectors by {{RFC4456}}.
 
-* when locally generated routes learned by means outside of BGP
-   have changed
+Routes from the pre-policy Adj-RIB-Out are considered for inclusion in
+the corresponding post-policy Adj-RIB-Out, according to local policy.
+Policy can exclude, or filter, a route from the pre-policy Adj-RIB-Out
+from being included in the post-policy Adj-RIB-Out. Policy can also
+modify the attributes of the route. Routes SHALL NOT be added to a
+post-policy Adj-RIB-Out associated with an EBGP peer if no explicit
+Export Policy has been applied.
 
-* when a new BGP speaker connection has been established
-
-The Phase 3 function is a separate process that completes when it has
-no further work to do.  The Phase 3 Routing Decision function is
-blocked from running while the Phase 2 decision function is in
-process.
-
-All routes in the Loc-RIB are processed into Adj-RIBs-Out according to
-configured policy.  This policy MAY exclude a route in the Loc-RIB from
-being installed in a particular Adj-RIB-Out.  A route SHALL NOT be
-installed in the Adj-Rib-Out unless traffic to the destination
-identified by the route can be forwarded appropriately using the route's
-next-hop information ({{nexthoprules}}).  If a route to a particular
-destination is excluded from a particular Adj-RIB-Out, and if a route to
-that destination had previously been advertised from that Adj-RIB-Out,
-the previously advertised route in that Adj-RIB-Out MUST be withdrawn
-from service by means of an UPDATE message (see {{updatesend}}).
-
-Routes SHALL NOT be added to an Adj-RIB-Out associated with an EBGP peer
-if no explicit Export Policy has been applied.
+A route selected for inclusion in the post-policy Adj-RIB-Out replaces
+any route with matching NLRI previously present there. If no route with
+matching NLRI remains eligible for inclusion, any route with that NLRI
+previously present in the post-policy Adj-RIB-Out is removed.
 
 Route aggregation techniques (see {{aggregating}}) may optionally be
 applied.
 
-Any local policy that results in routes being added to an Adj-RIB-Out
-without also being added to the local BGP speaker's forwarding table
-is outside the scope of this document.
-
-When the updating of the Adj-RIBs-Out and the Routing Table is
-complete, the local BGP speaker runs the Update-Send process of {{updatesend}}.
+When the updating of the Adj-RIBs-Out is complete, the local BGP speaker
+runs the Update-Send process of {{updatesend}}.
 
 ### Overlapping Routes {#overlap}
 
@@ -5035,23 +5207,8 @@ in use.  If a more specific route is later withdrawn, the set of
 destinations described by the overlap will still be reachable using the
 less specific route.
 
-<!-- If a BGP speaker receives overlapping routes, the Decision Process
-MUST consider both routes based on the configured acceptance policy.
-If both a less and a more specific route are accepted, then the
-Decision Process MUST install, in Loc-RIB, either both the less and
-the more specific routes or aggregate the two routes and install, in
-Loc-RIB, the aggregated route, provided that the routes have matching
-next hop ({{nexthoprules}}) information. -->
-<!-- xxx this is clear, but I am relatively certain it's not implemented
- by anyone. I've raised Issue #214 and started a list conversation 
- proposing to delete it. -->
-
-If a BGP speaker chooses to aggregate, then it SHOULD <!-- MUST? --> add the
-ATOMIC_AGGREGATE attribute to the route.  <!-- This attribute is now
-primarily informational.  With the elimination of IP routing
-protocols that do not support classless routing, and the elimination
-of router and host implementations that do not support classless
-routing, there is no longer a need to de-aggregate. -->  Routes SHOULD
+If a BGP speaker chooses to aggregate, then it SHOULD add the
+ATOMIC_AGGREGATE attribute to the route.  Routes SHOULD
 NOT be de-aggregated.  In particular, a route that carries the
 ATOMIC_AGGREGATE attribute MUST NOT be de-aggregated.  That is, the
 NLRI of this route cannot be made more specific.  Forwarding along such a
@@ -5060,44 +5217,43 @@ ASes listed in the AS_PATH attribute of the route.
 
 ##  Update-Send Process {#updatesend}
 
-The Update-Send process is responsible for advertising UPDATE
-messages to all peers.  It distributes the routes chosen
-by the Decision Process to other BGP speakers, which may be located
-in either the same autonomous system or a neighboring autonomous
-system.
+The Update-Send process is responsible for communicating changes to the
+Adj-RIBs-Out to their associated peers, using UPDATE messages.
 
-When a BGP speaker receives an UPDATE message from an internal peer,
-the receiving BGP speaker SHALL NOT re-distribute the routing
-information contained in that UPDATE message to other internal peers
-(unless the speaker acts as a BGP Route Reflector {{RFC4456}}).
+When a route is added to a post-policy Adj-RIB-Out, or replaces a
+previously advertised route, Update-Send advertises the route using an
+UPDATE message. When a previously advertised route is no longer present
+in the post-policy Adj-RIB-Out, Update-Send withdraws it.
 
-As part of Phase 3 of the route selection process, the BGP speaker has
-updated its Adj-RIBs-Out.  All newly installed routes and all routes
-removed from the Adj-RIBs-Out for which there is no replacement route
-SHALL be communicated to peers by means of one or more UPDATE
-messages.
-
-A BGP speaker SHOULD NOT advertise a given BGP route from
-its Adj-RIB-Out if it would produce an UPDATE message containing the
-same BGP route as was previously advertised.
-
-Any Loc-RIB routes that are no longer eligible for use SHALL be removed.
-Changes to the reachable destinations within its own autonomous system
-SHALL also be advertised in an UPDATE message.
-<!-- xxx what does this mean?!? Issue #215 -->
+Changes to a post-policy Adj-RIB-Out that are superseded before the
+associated UPDATE messages have been sent need not result in UPDATE
+messages. Only the most recent state needs to be advertised. 
+<!-- xxx see my comment below in {#mrai} about where to document/
+mandate state compression. -->
 
 If, due to the limits on the maximum size of an UPDATE message (see
 {{msgformat}}), a single route doesn't fit into the message, the BGP
 speaker MUST NOT advertise the route to its peers and MAY choose to log
-an error locally.  If the affected route has previously been advertised,
-that route MUST be withdrawn.
+an error locally.  If a route with NLRI matching that of the affected
+route has been advertised and not subsequently withdrawn, that route
+MUST be withdrawn.
 
 ###  Controlling Routing Traffic Overhead
 
 BGP includes several mechanisms that can reduce the volume of routing
 information exchanged between speakers and the processing required to
-handle it. These mechanisms include rate limiting of route
-advertisements and route aggregation.
+handle it. These mechanisms include state compression, rate limiting of
+route advertisements, and route aggregation.
+
+#### State Compression
+
+The potential elision of intermediate states described in {{updatesend}}
+is sometimes referred to as "state compression". The conditions to allow
+it to occur can arise in several ways, including if the peer is
+consuming UPDATEs more slowly than the local system can generate them
+(in which case, the transport may flow-block), if there is a resource
+constraint on the local system, or as a consequence of the timers
+discussed in the next subsection.
 
 #### Frequency of Route Advertisement {#mrai}
 
@@ -5112,12 +5268,17 @@ Two UPDATE messages sent by a BGP speaker to a peer that advertise or
 withdraw routes for a given NLRI MUST be separated by at least
 MinRouteAdvertisementIntervalTimer.  An implementation MUST also provide
 an upper bound on the interval.
+<!-- xxx what does that last sentence mean? -->
+<!-- xxx see discussion in https://github.com/ietf-wg-idr/RFC4271bis/pull/283
+ and consider deleting this sentence later. -->
 
 Since fast convergence is needed within an autonomous system, either
 (a) the MinRouteAdvertisementIntervalTimer used for internal peers
 SHOULD be shorter than the MinRouteAdvertisementIntervalTimer used
 for external peers, or (b) the procedure described in this section
 SHOULD NOT apply to routes sent to internal peers.
+<!-- xxx possibly over-legalistic but (b) conflicts with the previous
+ paragraph. -->
 
 This procedure does not limit the rate of route selection, but only
 the rate of route advertisement.  If new routes are selected multiple
@@ -5125,6 +5286,7 @@ times while awaiting the expiration of
 MinRouteAdvertisementIntervalTimer, the last route selected SHALL be
 advertised at the end of MinRouteAdvertisementIntervalTimer, and the 
 intermediate selections SHALL NOT be advertised.
+<!-- xxx Issue #282 proposes to move the mandate to Update-Send. -->
 
 ####  Frequency of Route Origination {#freqoforigination}
 
@@ -5132,6 +5294,7 @@ The parameter MinASOriginationIntervalTimer determines the minimum
 amount of time that must elapse between successive advertisements of
 changes originating within the advertising BGP speaker's autonomous
 system.
+<!-- xxx Issue #279. This section tentatively to be deleted. -->
 
 ### Aggregating Routing Information {#aggregating}
 
@@ -5142,7 +5305,7 @@ reduce the amount of routing information that will be placed in the
 Adj-RIBs-Out.
 
 Aggregation reduces the amount of information that a BGP speaker must
-store and exchange with other BGP speakers. Routes can be aggregated by
+exchange with other BGP speakers. Routes can be aggregated by
 combining the destination sets identified by their NLRI and by deriving
 path attributes for the resulting route according to the following
 procedure. For the AFI/SAFI defined in this document, aggregation
@@ -5224,6 +5387,7 @@ AGGREGATOR:
 
 ##  Route Selection Criteria
 
+<!-- xxx issue #280 -->
 Generally, additional rules for comparing routes among several
 alternatives are outside the scope of this document.  There are two
 exceptions:
@@ -5233,6 +5397,7 @@ exceptions:
   any other route (provided that the speaker is configured to
   accept such routes).  If such a route were ever used, a routing
   loop could result.
+<!-- xxx why isn't this part of the decision process? -->
 
 - In order to achieve a successful distributed operation, only
   routes with a likelihood of stability can be chosen.  Thus, an
@@ -5242,26 +5407,36 @@ exceptions:
   will require experience, but the principle is clear.  Routes
   that are unstable can be "penalized" (e.g., by using the
   procedures described in {{?RFC2439}}).
+<!-- xxx "will require experience". OK, we've had 20 years of 
+ experience; I think we have to rewrite this now. Issue #97 -->
 
 ## Originating BGP routes
 
-A BGP speaker may originate BGP routes by injecting routing
-information acquired by some other means (e.g., via an IGP) into BGP.
-A BGP speaker that originates BGP routes assigns the degree of
-preference (e.g., according to local configuration) to these routes
-by passing them through the Decision Process (see {{decision}}).
-These routes MAY also be distributed to other BGP speakers within the
-local AS as part of the update process (see {{updatesend}}).  The
-decision of whether to distribute non-BGP acquired routes within an
-AS via BGP depends on the environment within the AS (e.g., type of
-IGP) and SHOULD be controlled via configuration.
+A BGP speaker may originate BGP routes by injecting routing information
+acquired by some other means (e.g., via an IGP) into BGP. Such routes
+are made available by the Candidate Route Distribution Process for
+consumption by Phase 3, see {{decision}}.
+
+The details of how routes are selected for injection are beyond
+the scope of this specification; see discussion in
+{{conceptual_candidate}}.
 
 # BGP Timers {#timers}
+
+<!-- xxx a lot of this is defaults. I wonder if the "protocol
+ invariants" section (about which I'm still not sure) could be 
+ protocol invariants + defaults. Or something. Maybe it should
+ collect all the configurable values. Maybe I'm borrowing 
+ trouble. -->
 
 BGP employs five timers: ConnectRetryTimer (see {{fsm}}), HoldTimer
 (see {{openfmt}}), KeepaliveTimer (see {{fsm}}),
 MinASOriginationIntervalTimer (see {{freqoforigination}}), and
 MinRouteAdvertisementIntervalTimer (see {{mrai}}).
+<!-- xxx perhaps five mandatory timers, and perhaps "has" instead of
+ "employs". 
+ jhaas adds, "Some emphasis that these things are per-session would also
+ be appreciated" -->
 
 Three optional timers MAY be supported: DelayOpenTimer, IdleHoldTimer
 and SendHoldTimer.  {{fsm}} describes their use.
@@ -5363,6 +5538,7 @@ are greater than 65,535) as "non-mappable." These terms are used below.
 An OLD speaker is any speaker that does not advertise the 4-octet AS
 Number Capability {{as4byte}}. A NEW speaker is any speaker that does
 advertise it.
+<!-- xxx need parens around xref -->
 
 An implementation of this specification MUST choose one of the following
 options. Either it must use the procedures specified below
@@ -5379,10 +5555,16 @@ capability" in the data portion.
 The OLD peer's autonomous system number is found in the My Legacy
 Autonomous System field of the OPEN received from the OLD peer. 
 
+<!-- xxx I wonder if we should point out that, if our local ASN is
+ > 65535, the peer will have to configure our ASN as AS_TRANS? -->
+
 #### AS4_PATH Attribute {#as4path} {#as4path}
 
 The AS4_PATH attribute is an optional transitive attribute with type
 code 17. Its usage is described below.
+<!-- xxx first of all, there's a spurious anchor (that renders).
+ Second, for the attributes, move to the new convention of putting 
+ the type code in parens in the heading. -->
 
 #### AS4_AGGREGATOR Attribute {#as4agg}
 
@@ -5422,6 +5604,7 @@ and if the aggregating Autonomous System's AS number is a non-mappable
 four-octet AS number, then the speaker MUST use the AS4_AGGREGATOR
 attribute and set the AS number field in the existing AGGREGATOR
 attribute to the reserved AS number, AS_TRANS.  Note that if the AS
+<!-- xxx s/Note that if/If/ -->
 number is mappable, then the AS4_AGGREGATOR attribute MUST NOT be sent.
 
 #### Processing Received Updates
@@ -5604,9 +5787,9 @@ Withdrawn Routes Length:
    this UPDATE message.
 
 Withdrawn Routes:
-  : This is a variable-length field that contains a list of IP
+  : This is a variable-length field that contains a list of IPv4
    address prefixes for the routes that are being withdrawn from
-   service.  Each IP address prefix is encoded as specified in
+   service.  Each IPv4 address prefix is encoded as specified in
    {{ipv4}}.
    
 Total Path Attribute Length:
@@ -5616,7 +5799,7 @@ Path Attributes:
   : As specified in {{updatefmt}}.
 
 Network Layer Reachability Information:
-   : This variable-length field contains a list of IP address
+   : This variable-length field contains a list of IPv4 address
    prefixes, encoded as specified in {{ipv4}}.  The length, in octets,
    of the Network Layer Reachability Information is not encoded
    explicitly, but can be calculated as:
@@ -5634,9 +5817,9 @@ the UPDATE message, and 23 is a combined length of the fixed-size
 BGP header, the Total Path Attribute Length field, and the
 Withdrawn Routes Length field.
 
-   > Reachability information is encoded as a list of IP
+   > Reachability information is encoded as a list of IPv4
 address prefixes for the routes that are being made available for
-service.  Each IP address prefix is encoded as described above
+service.  Each IPv4 address prefix is encoded as described above
 under {{ipv4}}.
 
 The minimum length of the UPDATE message is 23 octets -- 19 octets
@@ -5662,13 +5845,13 @@ will be equal to 0).
 (See also {{robustness}}.)
 
 ### Legacy NEXT_HOP Attribute {#legacynexthop}
-
+<!-- xxx put the type code up top -->
 NEXT_HOP (Type Code 3):
 : NEXT_HOP is an attribute whose Optional bit is set to 0, whose
 Transitive bit is set to 1, and whose Partial bit is set to 0. It MUST
 NOT be included with any update, unless the legacy encoding is in use.
 If the legacy encoding is in use, the NEXT_HOP MUST be included with
-every update that advertises a route. It defines the IP address of the
+every update that advertises a route. It defines the IPv4 address of the
 router that SHOULD be used as the next hop to the destinations listed in
 the Network Layer Reachability Information field of the UPDATE message.
 The NEXT_HOP attribute is calculated by following the rules given in
@@ -5687,18 +5870,18 @@ using the approach of "treat-as-withdraw". If the NEXT_HOP attribute
 is missing, and if the UPDATE message uses the IPv4 legacy encoding, then
 the update SHALL use the "treat-as-withdraw" approach.
 
-The IP address in the NEXT_HOP MUST meet the following criteria to be
+The IPv4 address in the NEXT_HOP MUST meet the following criteria to be
 considered semantically correct:
 
 {: style="format %c)"}
 
-* It MUST NOT be the IP address of the receiving speaker.
+* It MUST NOT be the IPv4 address of the receiving speaker.
 
 * In the case of EBGP, where the sender and receiver are one
-   IP hop away from each other, either the IP address in the
-   NEXT_HOP MUST be the sender's IP address that is used to
+   IP hop away from each other, either the IPv4 address in the
+   NEXT_HOP MUST be the sender's IPv4 address that is used to
    establish the BGP connection, or the interface associated with
-   the NEXT_HOP IP address MUST share a common subnet with the
+   the NEXT_HOP IPv4 address MUST share a common subnet with the
    receiving BGP speaker.
 
 If the NEXT_HOP attribute is semantically incorrect, the error SHOULD be
@@ -6252,6 +6435,79 @@ To do and/or not done:
 
 ## Version 09
 
+- Introduced the conceptual pre-policy and post-policy Adj-RIBs-In and
+  Adj-RIBs-Out, and Candidate Route Distribution Process. Added a
+  Conceptual Route Processing Model section at the beginning of the BGP
+  Route Processing section to explain their relationships and
+  accommodate different implementation architectures. This is not
+  intended to be a normative change, but it is a significant
+  restructuring and elaboration. The initial motivation was to resolve
+  several contradictions inherited from RFC 4271; see the cited issues
+  for details. (Issue #86)(Issue #99)
+  
+As part of this:
+
+- Distinguished route selection for forwarding from route selection for
+  advertisement, accommodating both Routing Table Centered and Protocol
+  Centered implementation models.
+
+- Clarified the division of responsibility among Candidate Selection,
+  Phase 3, and Update-Send. In particular, Phase 3 determines the
+  contents of Adj-RIBs-Out, while Update-Send communicates changes to
+  those contents.
+  
+- Made state compression clearer in Update-Send.
+  
+- Reworked the treatment of locally originated routes to enter the
+  advertisement process through the Candidate Route Distribution
+  Process, without requiring them to pass through Phases 1 and 2.
+
+- Replaced the assumption that BGP speakers advertise only routes they
+  use for forwarding with a discussion of forwarding consistency that
+  accommodates different implementation architectures.
+
+- Rewrote the Route Resolvability Condition section to generalize its
+  description of next-hop resolution and remove implementation-specific
+  details beyond the scope of BGP, such as how static routes are
+  represented.
+
+Other changes tracked separately:
+
+- Added numerous XML comments to the source file as reminders for later
+  attention. These do not appear in the rendered document.
+  
+- Added a definition of "active route". (Issue #68)
+
+- Added a definition of "routing table". (Issue #172)
+
+- Corrected colloquial use of "route" in several places. According to
+  our definition (inherited from 4271) a route is the pairing of an
+  NLRI with a set of path attributes. This means that some references
+  to "route" weren't technically right. Rewrote generally in terms of
+  "route with matching NLRI". (Issue #267)
+
+- Scrubbed "same NLRI" or "equal NLRI" references, generally
+  replacing them with some variation of "matching NLRI". (Issue #272)
+
+- In the tie-breaks, clarify "lowest peer address" -- it's really
+  the peer's TCP endpoint address. (Issue #274, partial)
+
+- Removed paragraph about what subsystem does route recursion for
+  forwarding purposes -- this is not a BGP protocol matter. (Issue #276)
+
+- Removed the Phase 3 requirement that advertised routes be forwardable 
+  according to the Routing Table. Whether to introduce explicit FIB 
+  synchronization requirements remains open. (Issue #234)
+  (Issue #278, partial)
+
+- In next hop rules, the spec used to say that a route the speaker
+  originated must not be sent to the peer with that peer's address
+  as next hop. Updated it to say this restriction applies to all
+  routes, including propagated ones. Also narrowed the scope of
+  prohibited addresses to the peer's transport endpoint. This is a
+  nominally normative change, but is what implementations do anyway,
+  since the general "address of a peer" is not actionable. (Issue #281)
+  
 # TCP Options that May Be Used with BGP {#tcpopts}
 
 If a local system TCP user interface supports the TCP PUSH function,
