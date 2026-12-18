@@ -551,8 +551,7 @@ Multiple routes that have the same path attributes can be advertised
 in a single UPDATE message.
 
 Routes are stored in the Routing Information Bases (RIBs): namely, the
-Adj-RIBs-In, the Loc-RIB, the Candidate-RIB-Out, and the Adj-RIBs-Out,
-as described in {{rib}}.
+Adj-RIBs-In, the Loc-RIB, and the Adj-RIBs-Out, as described in {{rib}}.
 
 If a BGP speaker chooses to re-advertise a route learned from a peer, it
 may modify its path attributes before advertising the resulting route to
@@ -582,7 +581,7 @@ attributes and has NLRI matching that of the original route.
 ## Routing Information Base {#rib}
 
 The Routing Information Base (RIB) within a BGP speaker consists of
-four distinct parts:
+three distinct parts:
 
 {:ribparts: counter="ribparts" style="format %c)"}
 
@@ -613,28 +612,29 @@ four distinct parts:
    information associated with each route is required to be resolvable
    as described in {{nexthoprules}}.
 
-* Candidate-RIB-Out:
-   Candidate-RIB-Out is the collection of routes selected for
-   consideration for advertisement to peers, before peer-specific export
-   policy is applied. It can be populated from the Routing Table, from
-   the Loc-RIB, or from other sources, depending on the implementation's
-   route-processing model.
-
 * Adj-RIBs-Out: 
-   Each Adj-RIB-Out stores information the local BGP speaker selected
-   for advertisement to a given peer.  The routing information stored in
-   the Adj-RIBs-Out will be carried in the local BGP speaker's UPDATE
-   messages and advertised to its peers.
+   The pre-policy Adj-RIBs-Out store information the local BGP speaker
+   selected as eligible to be considered for advertisement to a given
+   peer. Their contents represent routes made available by the Candidate
+   Route Distribution Process ({{conceptual_candidate}}) that have
+   passed peer-specific eligibility processing.
+
+   The post-policy Adj-RIBs-Out store information after it has been
+   processed by Phase 3 export policy. Their contents represent routes
+   that are available to the Update-Send process for advertisement to
+   peers.
+   
+   Collectively, these are referred to as the Adj-RIBs-Out.
+   
+   Where the distinction is not required for clarity, "pre-policy" and
+   "post-policy" are omitted.
 {: ribparts}
 
 Although the conceptual model distinguishes between Adj-RIBs-In,
-Loc-RIB, Candidate-RIB-Out, and Adj-RIBs-Out, this does not require
-implementations to maintain separate copies of routing information for
-each conceptual database. The choice of implementation is not
-constrained by the protocol.
-
-<!-- xxx possibly add a forward reference to the conceptual model subsection
- or at least its diagrams. -->
+Loc-RIB, and Adj-RIBs-Out, this does not require implementations to
+maintain separate copies of routing information for each conceptual
+database. The choice of implementation is not constrained by the
+protocol.
 
 # Protocol Invariants {#invariants}
 
@@ -4592,8 +4592,6 @@ subsequent sections specify the detailed protocol requirements.
 An UPDATE message received from a peer is decoded and validated, and its
 routing information is placed in the pre-policy Adj-RIB-In.
 
-<!-- xxx any xref for this part of the process? -->
-
 In Phase 1, import policy is applied, including calculation of the
 degree of preference and route filtering, as described in {{phase1}}.
 Routes that remain eligible after import policy processing are placed in
@@ -4660,40 +4658,40 @@ pipeline.
 ~~~~
 {: title="Conceptual Input Stage"}
 
-### Candidate Selection Process {#conceptual_candidate}
+### Candidate Route Distribution Process {#conceptual_candidate}
 
-This stage determines which routes become candidates for advertisement
-to BGP peers and places them in Candidate-RIB-Out. The sources and
-selection procedures differ among implementations, as illustrated by the
-two models below.
+This stage determines which routes become available to Phase 3. The
+sources and selection procedures differ among implementations, as
+illustrated by the two models below.
 
 This specification does not prescribe how this selection is implemented,
 and other models besides those illustrated are possible.
 
 #### Routing Table Centered
 
-In this model, the Candidate-RIB-Out is populated from the active routes
-selected by the Routing Table. There is no direct flow from the Loc-RIB
-to the Candidate-RIB-Out.
+In this model, the candidates are the active routes selected by the
+Routing Table. There is no direct flow from the Loc-RIB to the
+Candidate Route Distribution Process.
 
 When an active route originates from a protocol other than BGP, it
 becomes a candidate for origination into BGP, subject to export policy.
 
-The Candidate Selection Process performs no additional route selection,
-since that selection has already occurred in the Routing Table.
+The Candidate Route Distribution Process performs no additional route
+selection, since that selection has already occurred in the Routing
+Table.
 
 #### Protocol Centered
 
-In this model, the Candidate Selection Process considers the best BGP
-routes, found in the Loc-RIB, together with routes from other protocols
-selected for redistribution into BGP.
+In this model, the Candidate Route Distribution Process considers the
+best BGP routes, found in the Loc-RIB, together with routes from other
+protocols selected for redistribution into BGP.
 
 When multiple candidate routes exist for a given destination, the
-Candidate Selection Process selects among them. This selection is
-conceptually similar to the inter-protocol selection performed by the
+Candidate Route Distribution Process selects among them. This selection
+is conceptually similar to the inter-protocol selection performed by the
 Routing Table, but it need not produce the same results.
 
-Routes selected by this process are placed in the Candidate-RIB-Out. The
+Routes selected by this process are made available to Phase 3. The
 origination of routes from other protocols into BGP is primarily
 controlled by redistribution configuration, although export policy can
 also affect which routes are ultimately advertised.
@@ -4705,36 +4703,24 @@ possibility into consideration.
 
 ### Output Stage
 
-The Candidate-RIB-Out contains the routes selected for consideration for
-advertisement to peers.
+The Candidate Route Distribution Process evaluates routes as described
+above. Its chosen routes are made available to Phase 3 of the Decision
+Process ({{phase3}}).
 
-For each Adj-RIB-Out, Phase 3 of the Decision Process ({{phase3}})
-applies the relevant export policy and determines which routes are to be
-advertised. Routes originated into BGP from other protocols acquire the
-necessary BGP path attributes, and existing BGP routes undergo any
+For each Adj-RIB-Out, Phase 3 determines if routes offered by the
+Candidate Route Distribution Process are eligible to be included in the
+pre-policy Adj-RIB-Out. An example of why a route might not be eligible
+is the requirement that IBGP routes not be re-advertised to IBGP peers
+(other than in the case of route reflection). For each route included in
+the pre-policy Adj-RIB-Out, export policy determines which routes are to
+be advertised. Routes originated into BGP from other protocols acquire
+the necessary BGP path attributes, and existing BGP routes undergo any
 required attribute modifications. The resulting routes are placed in the
-corresponding Adj-RIBs-Out.
+corresponding post-policy Adj-RIBs-Out.
 
-When an Adj-RIB-Out changes, the Update-Send process ({{updatesend}})
-generates UPDATE messages to communicate the resulting advertisements
-and withdrawals to the peer.
-
-~~~~ aasvg
-
-                +------------+    .-------.
-                |            |   |         +---> Adj-RIB-Out
- .---------.    |            |   |         |
-| Candidate |   | Candidate- |   | Phase 3 +---> Adj-RIB-Out
-| Selection +-->| RIB-Out    +-->| Export  |
-|  Process  |   |            |   | Policy  |     ...
- '---------'    |            |   |         | 
-                |            |   |         +---> Adj-RIB-Out
-                +------------+    '-------'
-                
-For simplicity, this diagram does not show the Update-Send process
-after the Adj-RIB-Out.
-~~~~
-{: title="Conceptual Output Stage (simplified)"}
+When a post-policy Adj-RIB-Out changes, the Update-Send process
+({{updatesend}}) generates UPDATE messages to communicate the resulting
+advertisements and withdrawals to the peer.
 
 ~~~~ aasvg
                         .------------.
@@ -4764,7 +4750,10 @@ after the Adj-RIB-Out.
     +- - - - - - - - - - - - - - - - - - - - - - - - - - - - - -+
 
 Note: The dashed arrows above represent additional instances of the
-pipeline and RIB views enclosed in the "Phase 3" box.
+pipeline enclosed in the "Phase 3" box.
+
+Note: "Route Source(s)" are discussed in the Candidate Route 
+Distribution Process subsection.
 ~~~~
 {: title="Conceptual Output Stage"}
 
@@ -4850,19 +4839,20 @@ triggered by a different event:
   The route chosen for installation into the Loc-RIB is sometimes
   referred to as the "best path" for that NLRI.
 
-The Candidate Selection Process determines which routes are available to
-Phase 3 for consideration for advertisement and maintains the
-corresponding information in Candidate-RIB-Out. The selection is
-governed by local policy; the implementation of this process is not
+The Candidate Route Distribution Process determines which routes are
+available to Phase 3 for consideration for advertisement. The selection
+is governed by local policy; the implementation of this process is not
 specified by this document.
 
 {: phases}
 
-* Phase 3 ({{phase3}}) is responsible for applying export policy to
-  routes in Candidate-RIB-Out and updating the corresponding
-  Adj-RIBs-Out. It is invoked when changes to routing information,
-  policy, or peer state require those Adj-RIBs-Out to be updated. Route
-  aggregation can optionally be performed within this phase.
+* Phase 3 ({{phase3}}) is responsible for evaluating routes made 
+  available to it by the Candidate Route Distribution Process to
+  determine if a given peer is eligible to them, then applying export
+  policy to them and updating the corresponding Adj-RIBs-Out. It is
+  invoked when changes to routing information, policy, or peer state
+  require those Adj-RIBs-Out to be updated. Route aggregation can
+  optionally be performed within this phase.
 {: phases}
 
 ### Phase 1: Calculation of Degree of Preference {#phase1}
@@ -5154,17 +5144,25 @@ The Phase 3 function is a separate process that completes when it has no
 further work to do.  The Phase 3 Routing Decision function is blocked
 from running while the Phase 2 decision function is in process.
 
-Routes in the Candidate-RIB-Out are considered for inclusion in each
-Adj-RIB-Out according to configured policy. This policy MAY exclude a
-route in the Candidate-RIB-Out from being installed in a particular
-Adj-RIB-Out. 
+Routes made available by the Candidate Route Distribution Process are
+considered for inclusion in each pre-policy Adj-RIB-Out. Eligibility
+rules are applied to determine if a given route is able to be offered to
+a given peer. In particular, routes received from an IBGP peer SHALL NOT
+be added to an Adj-RIB-Out associated with another IBGP peer, except as
+permitted for BGP Route Reflectors by {{RFC4456}}.
 
-Routes SHALL NOT be added to an Adj-RIB-Out associated with an EBGP peer
-if no explicit Export Policy has been applied.
+Routes from the pre-policy Adj-RIB-Out are considered for inclusion in
+the corresponding post-policy Adj-RIB-Out, according to local policy.
+Policy can exclude, or filter, a route from the pre-policy Adj-RIB-Out
+from being included in the post-policy Adj-RIB-Out. Policy can also
+modify the attributes of the route. Routes SHALL NOT be added to a
+post-policy Adj-RIB-Out associated with an EBGP peer if no explicit
+Export Policy has been applied.
 
-Routes received from an IBGP peer SHALL NOT be added to an Adj-RIB-Out
-associated with another IBGP peer, except as permitted for BGP Route
-Reflectors by {{RFC4456}}.
+A route selected for inclusion in the post-policy Adj-RIB-Out replaces
+any route with matching NLRI previously present there. If no route with
+matching NLRI remains eligible for inclusion, any route with that NLRI
+previously present in the post-policy Adj-RIB-Out is removed.
 
 Route aggregation techniques (see {{aggregating}}) may optionally be
 applied.
@@ -5209,13 +5207,13 @@ ASes listed in the AS_PATH attribute of the route.
 The Update-Send process is responsible for communicating changes to the
 Adj-RIBs-Out to their associated peers, using UPDATE messages.
 
-When a route is added to an Adj-RIB-Out, or replaces a previously
-advertised route, Update-Send advertises the route using an UPDATE
-message. When a previously advertised route is no longer present in the
-Adj-RIB-Out, Update-Send withdraws it.
+When a route is added to a post-policy Adj-RIB-Out, or replaces a
+previously advertised route, Update-Send advertises the route using an
+UPDATE message. When a previously advertised route is no longer present
+in the post-policy Adj-RIB-Out, Update-Send withdraws it.
 
-Changes to an Adj-RIB-Out that are superseded before the associated
-UPDATE messages have been sent need not result in UPDATE
+Changes to a post-policy Adj-RIB-Out that are superseded before the
+associated UPDATE messages have been sent need not result in UPDATE
 messages. Only the most recent state needs to be advertised. 
 <!-- xxx see my comment below in {#mrai} about where to document/
 mandate state compression. -->
@@ -5401,10 +5399,10 @@ exceptions:
 
 ## Originating BGP routes
 
-A BGP speaker may originate BGP routes by injecting routing
-information acquired by some other means (e.g., via an IGP) into BGP.
-Such routes are placed in the Candidate-RIB-Out for consumption by
-Phase 3, see {{decision}}.
+A BGP speaker may originate BGP routes by injecting routing information
+acquired by some other means (e.g., via an IGP) into BGP. Such routes
+are made available by the Candidate Route Distribution Process for
+consumption by Phase 3, see {{decision}}.
 
 The details of how routes are selected for injection are beyond
 the scope of this specification; see discussion in
@@ -6424,10 +6422,10 @@ To do and/or not done:
 
 ## Version 09
 
-- Introduced the conceptual pre-policy Adj-RIB-In, post-policy
-  Adj-RIB-In, Candidate-RIB-Out, and Candidate Selection Process. Added
-  a Conceptual Route Processing Model section at the beginning of the
-  BGP Route Processing section to explain their relationships and
+- Introduced the conceptual pre-policy and post-policy Adj-RIBs-In and
+  Adj-RIBs-Out, and Candidate Route Distribution Process. Added a
+  Conceptual Route Processing Model section at the beginning of the BGP
+  Route Processing section to explain their relationships and
   accommodate different implementation architectures. This is not
   intended to be a normative change, but it is a significant
   restructuring and elaboration. The initial motivation was to resolve
@@ -6448,8 +6446,8 @@ As part of this:
 - Made state compression clearer in Update-Send.
   
 - Reworked the treatment of locally originated routes to enter the
-  advertisement process through Candidate-RIB-Out, without requiring
-  them to pass through Phases 1 and 2.
+  advertisement process through the Candidate Route Distribution
+  Process, without requiring them to pass through Phases 1 and 2.
 
 - Replaced the assumption that BGP speakers advertise only routes they
   use for forwarding with a discussion of forwarding consistency that
