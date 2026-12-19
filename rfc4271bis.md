@@ -822,8 +822,8 @@ Optional Parameters:
 ~~~~
 {: title="Optional Parameters (non-extended variant)"}
 
-  > Parameter Type is a one octet field that unambiguously identifies 
-  individual parameters.  Parameter Length is a one octet field that
+  > Parameter Type is a 1-octet field that unambiguously identifies 
+  individual parameters.  Parameter Length is a 1-octet field that
   contains the length of the Parameter Value field in octets.  Parameter
   Value is a variable-length field that is interpreted according to the
   value of the Parameter Type field. If the length of the parameters to
@@ -1131,7 +1131,7 @@ Path Attributes:
   : The Path Attributes field carries information associated with the 
     advertised routes.
 
-  : Attribute Type is a two-octet field that consists of the
+  : Attribute Type is a 2-octet field that consists of the
    Attribute Flags octet, followed by the Attribute Type Code
    octet.
 
@@ -1812,7 +1812,7 @@ and Partial bit is 0. It is composed of a sequence of AS path segments.
 Each AS path segment is represented by a triple <path segment type, path
 segment length, path segment value>.
 
-The path segment type is a 1-octet length field with the following
+The path segment type is a 1-octet field with the following
 values defined by this document (additional values are defined in
 {{RFC5065}}):
 
@@ -1822,11 +1822,11 @@ values defined by this document (additional values are defined in
 | 2     |    AS_SEQUENCE: ordered set of ASes a route in the UPDATE message has traversed                 |
 {: #aspath_segtypes title="AS_PATH Segment Type Values"}
 
-The path segment length is a 1-octet length field, containing the number
+The path segment length is a 1-octet field, containing the number
 of ASes (not the number of octets) in the path segment value field.
 
 The path segment value field contains one or more AS numbers, each
-encoded as a 4-octet length field. (Unless backward compatibility
+encoded as a 4-octet field. (Unless backward compatibility
 procedures are in use; see {{as2byte}} for details.)
 
 AS_PATH MUST be included with every update that advertises a route. 
@@ -6507,6 +6507,10 @@ Other changes tracked separately:
   prohibited addresses to the peer's transport endpoint. This is a
   nominally normative change, but is what implementations do anyway,
   since the general "address of a peer" is not actionable. (Issue #281)
+  
+## Version 10
+
+- Small editorial fixes. (Issue #285)
   
 # TCP Options that May Be Used with BGP {#tcpopts}
 
