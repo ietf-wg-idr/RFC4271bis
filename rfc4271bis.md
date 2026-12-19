@@ -6464,13 +6464,6 @@ Other changes tracked separately:
   but is implementation-dependent. (Issue #274)
   
 - Small editorial fixes. (Issue #285)
-
-- Editorial cleanup of redundant wording, headings, and comments
-  - Removed redundant introductory phrases and explanations.
-  - Removed headings duplicated by table captions.
-  - Standardized attribute headings to include type codes.
-  - Corrected terminology and cross-references.
-  - Removed obsolete source comments.
   
 # TCP Options that May Be Used with BGP {#tcpopts}
 
