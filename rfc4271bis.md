@@ -5101,12 +5101,8 @@ MUST NOT be enabled by default.
   is considered to have a CLUSTER_LIST length of zero.
   
 * Select the route received over the BGP connection with the lowest
-  remote IP address.
-<!-- xxx nit: "... from the peer with the lowest address" although even
- that is not quite right; it's the peering session whose remote address
- is lowest. And what do we do if one peer is IPv4 and one peer is IPv6,
- do we need to define a sorting order? What do current implementations do? 
- Issue #274. -->
+  remote IP address. When comparing addresses of different IP address
+  families, the deterministic ordering used is implementation-specific.
 {: tiebreak}
 
 ###  Phase 3: Route Dissemination {#phase3}
@@ -6463,6 +6459,10 @@ Other changes tracked separately:
   
 ## Version 10
 
+- In the final tie-break step, make it explicit that the sorting
+  order between IPv4 and IPv6 addresses has to be deterministic
+  but is implementation-dependent. (Issue #274)
+  
 - Small editorial fixes. (Issue #285)
 
 - Editorial cleanup of redundant wording, headings, and comments
