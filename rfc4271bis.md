@@ -495,9 +495,9 @@ is sent, to signal that convergence has completed.
 Incremental updates are sent as the routing tables change.  <!-- BGP does
 not require a periodic refresh of the routing table. -->  To allow local
 policy changes to have the correct effect without resetting any BGP
-connections, a BGP speaker SHOULD either (a) retain the current
+connections, a BGP speaker SHOULD either retain the current
 version of the routes advertised to it by all of its peers for the
-duration of the connection, or (b) make use of the Route Refresh
+duration of the connection, or make use of the Route Refresh
 extension {{?RFC2918}}.
 <!-- xxx this might be the place to mention state compression -->
 
@@ -560,8 +560,6 @@ another peer.
 BGP provides three mechanisms by which a speaker can indicate that a
 previously advertised route is no longer available for use:
 
-{: style="format %c)"}
-
 * the NLRI of a previously advertised route can be explicitly 
   withdrawn using the MP_UNREACH_NLRI attribute or its equivalent legacy
   procedure ({{nlrilegacy}}), thus marking the associated route as no
@@ -582,10 +580,6 @@ attributes and has NLRI matching that of the original route.
 
 The Routing Information Base (RIB) within a BGP speaker consists of
 three distinct parts:
-
-{:ribparts: counter="ribparts" style="format %c)"}
-
-{: ribparts}
 
 * Adj-RIBs-In: 
    The pre-policy Adj-RIBs-In store routing information received from
@@ -628,7 +622,6 @@ three distinct parts:
    
    Where the distinction is not required for clarity, "pre-policy" and
    "post-policy" are omitted.
-{: ribparts}
 
 Although the conceptual model distinguishes between Adj-RIBs-In,
 Loc-RIB, and Adj-RIBs-Out, this does not require implementations to
@@ -1839,8 +1832,6 @@ speaker's UPDATE message, it modifies the route's AS_PATH attribute
 based on the location of the BGP speaker to which the route will be
 sent:
 
-{: style="format %c)"}
-
 * When a given BGP speaker advertises the route to an internal peer, the advertising speaker SHALL NOT modify the AS_PATH attribute associated with the route.
 
 * When a given BGP speaker advertises the route to an external peer, the advertising speaker updates the AS_PATH attribute as follows:
@@ -1862,8 +1853,6 @@ sent:
    segment, and places that segment into the AS_PATH.
 
 When a BGP speaker originates a route then:
-
-{: style="format %c)"}
 
 * the originating speaker includes its own AS number in a path
    segment, of type AS_SEQUENCE, in the AS_PATH attribute of any
@@ -2548,9 +2537,9 @@ exist, the relevant subcode SHOULD be used.
 A BGP speaker MAY support the ability to impose a locally-configured
 upper bound on the number of NLRI the speaker is willing to accept from
 a neighbor.  When the upper bound is reached, the speaker, under control
-of local configuration, either (a) rejects routes whose NLRI are not
+of local configuration, either rejects routes whose NLRI are not
 already present in the Adj-RIB-In associated with the neighbor (while
-maintaining the BGP connection with the neighbor), or (b) terminates the
+maintaining the BGP connection with the neighbor), or terminates the
 BGP connection with the neighbor. If the BGP speaker decides to
 terminate its BGP connection with a neighbor because the number of NLRI
 received from the neighbor exceeds the locally-configured upper bound,
@@ -4833,13 +4822,10 @@ Policy has been applied.
 The Decision Process takes place in three distinct phases, each
 triggered by a different event:
 
-{:phases: counter="phases" style="format %c)"}
-
-{: phases}
-* Phase 1 ({{phase1}}) is responsible for calculating the degree of
+* **Phase 1** ({{phase1}}) is responsible for calculating the degree of
   preference for each route received from a peer.
 
-* Phase 2 ({{phase2}}) is invoked on completion of phase 1.  It is
+* **Phase 2** ({{phase2}}) is invoked on completion of phase 1.  It is
   responsible for choosing the best route, out of all those available
   for each distinct NLRI, and for installing each chosen route into the
   Loc-RIB. 
@@ -4852,16 +4838,13 @@ available to Phase 3 for consideration for advertisement. The selection
 is governed by local policy; the implementation of this process is not
 specified by this document.
 
-{: phases}
-
-* Phase 3 ({{phase3}}) is responsible for evaluating routes made 
+* **Phase 3** ({{phase3}}) is responsible for evaluating routes made 
   available to it by the Candidate Route Distribution Process to
   determine if a given peer is eligible to receive them, then applying
   export policy to them and updating the corresponding Adj-RIBs-Out. It
   is invoked when changes to routing information, policy, or peer state
   require those Adj-RIBs-Out to be updated. Route aggregation can
   optionally be performed within this phase.
-{: phases}
 
 ### Phase 1: Calculation of Degree of Preference {#phase1}
 
@@ -5273,9 +5256,9 @@ an upper bound on the interval.
  and consider deleting this sentence later. -->
 
 Since fast convergence is needed within an autonomous system, either
-(a) the MinRouteAdvertisementIntervalTimer used for internal peers
+the MinRouteAdvertisementIntervalTimer used for internal peers
 SHOULD be shorter than the MinRouteAdvertisementIntervalTimer used
-for external peers, or (b) the procedure described in this section
+for external peers, or the procedure described in this section
 SHOULD NOT apply to routes sent to internal peers.
 <!-- xxx possibly over-legalistic but (b) conflicts with the previous
  paragraph. -->
@@ -5872,8 +5855,6 @@ the update SHALL use the "treat-as-withdraw" approach.
 
 The IPv4 address in the NEXT_HOP MUST meet the following criteria to be
 considered semantically correct:
-
-{: style="format %c)"}
 
 * It MUST NOT be the IPv4 address of the receiving speaker.
 
