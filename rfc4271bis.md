@@ -50,11 +50,11 @@ author:
     role: editor
 
 normative: 
-  RFC793: 
   RFC2119: 
   RFC2385: 
   RFC8126: 
   RFC8174: 
+  RFC9293: 
 
 informative: 
   RFC904:
@@ -476,7 +476,7 @@ metrics are used, the administration of an AS appears to other ASes
 to have a single coherent interior routing plan and presents a
 consistent picture of the destinations that are reachable through it.
 
-BGP uses TCP {{!RFC793}} as its transport protocol.  <!-- This eliminates the
+BGP uses TCP {{!RFC9293}} as its transport protocol.  <!-- This eliminates the
 need to implement explicit update fragmentation, retransmission,
 acknowledgement, and sequencing. -->  BGP listens on TCP port 179.  The
 error notification mechanism used in BGP assumes that TCP supports a
@@ -6481,6 +6481,8 @@ Other changes tracked separately:
   instead. They cover more than just formats. Renamed the "BGP bar"
   sections to "bar" instead. The "BGP" is obvious in context. (Issue
   #264)
+  
+- Update reference from RFC 793 to RFC 9293. (Issue #266)
 
 - Moved individual capability definitions to their own top-level
   section, right before the analogous attribute definitions. 
