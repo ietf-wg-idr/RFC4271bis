@@ -662,9 +662,9 @@ registered the value 23456 for AS_TRANS in its registry "Autonomous System
  bgp identifier
 -->
 
-# Message Formats {#msgformat}
+# Messages {#msgformat}
 
-This section describes message formats used by BGP.
+This section describes messages used by BGP.
 
 BGP messages are sent over TCP connections.  A message is processed only
 after it is entirely received.  The maximum message size is 4,096 octets
@@ -725,7 +725,7 @@ Type:
 
   : {{RFC2918}} defines one more type code, ROUTE-REFRESH.
 
-##  OPEN Message Format {#openfmt}
+##  OPEN Message {#openfmt}
 
 After a TCP connection is established, the first message sent by each
 side is an OPEN message.  If the OPEN message is acceptable, a KEEPALIVE
@@ -1012,7 +1012,7 @@ whether it is enumerated within a single Capabilities Optional Parameter
 of the OPEN message or split across multiple Capabilities Optional
 Parameters. 
 
-##  UPDATE Message Format {#updatefmt}
+##  UPDATE Message {#updatefmt}
 
 UPDATE messages are used to transfer routing information between BGP
 peers.  The information in the UPDATE message can be used to construct a
@@ -1188,7 +1188,7 @@ mechanisms, such as timers, to ensure that such processing eventually
 proceeds. ({{RFC8538}}, if used, makes a timer of this nature 
 mandatory.)
 
-## KEEPALIVE Message Format {#keepalivefmt}
+## KEEPALIVE Message {#keepalivefmt}
 
 BGP does not use any TCP-based, keep-alive mechanism to determine if
 peers are reachable.  Instead, a Hold Timer is used.  It is restarted
@@ -1213,7 +1213,7 @@ messages MUST NOT be sent.
 A KEEPALIVE message consists of only the message header and has a length
 of 19 octets.
 
-## NOTIFICATION Message Format {#notifyfmt}
+## NOTIFICATION Message {#notifyfmt}
 
 A NOTIFICATION message is sent when a fatal error condition is detected.
 The BGP connection is closed immediately after it is sent.
@@ -1980,7 +1980,7 @@ Identifier.
 (The format of this attribute is different if backward compatibility
 procedures are in use; see {{as2byte}} for details.)
 
-# BGP Error Handling {#errorhandling}
+# Error Handling {#errorhandling}
 
 This section describes actions to be taken when errors are detected
 while processing BGP messages. In states other than Established,
@@ -2683,7 +2683,7 @@ the highest common version.  In order to support BGP version
 negotiation, future versions of BGP MUST retain the format of the
 OPEN and NOTIFICATION messages.
 
-# BGP Finite State Machine (FSM) {#fsm}
+# Finite State Machine (FSM) {#fsm}
 
 The data structures and FSM described in this document are conceptual
 and do not have to be implemented precisely as described here, as
@@ -4555,7 +4555,7 @@ system:
 
 - changes its state to Idle.
 
-# BGP Route Processing
+# Route Processing
 
 ## Conceptual Route Processing Model
 
@@ -5721,7 +5721,7 @@ A conforming UPDATE message uses exactly one of these encodings.
 Receivers SHOULD nevertheless be prepared to receive UPDATE messages
 that violate this restriction, as described in {{robustness}}.
 
-### Legacy UPDATE Message Format {#nlrilegacyupdate}
+### Legacy UPDATE Message {#nlrilegacyupdate}
 
 This encoding can be used to announce and withdraw routes of AFI/SAFI
 1/1 (only). If it is used in an UPDATE, then the MP_REACH_NLRI and
@@ -6476,6 +6476,11 @@ Other changes tracked separately:
   since the general "address of a peer" is not actionable. (Issue #281)
   
 ## Version 10
+
+- Renamed most of the "foo Message Format" sections to "foo Message"
+  instead. They cover more than just formats. Renamed the "BGP bar"
+  sections to "bar" instead. The "BGP" is obvious in context. (Issue
+  #264)
 
 - Moved individual capability definitions to their own top-level
   section, right before the analogous attribute definitions. 
