@@ -733,9 +733,9 @@ message confirming the OPEN is sent back.
 
 There are two variants of the OPEN message: Non-Extended and Extended.
 The variant used depends on the total length of the Optional Parameters,
-including any Capabilities, to be included.  These variants differ only
-in the encoding of their final fields. Their initial fields are
-identical in syntax and semantics.
+including any Capabilities ({{capabilities}}), to be included.  These
+variants differ only in the encoding of their final fields. Their
+initial fields are identical in syntax and semantics.
 
 In addition to the fixed-size BGP header, the OPEN message common
 portion contains the following fields:
@@ -981,6 +981,9 @@ Capability Value:
   : Capability Value is a variable-length field that is interpreted
     according to the value of the Capability Code field.
 
+The capabilities specified in this document, their formats and uses, are
+discussed in {{caps}}.
+
 BGP speakers SHOULD NOT include more than one instance of a
 capability with the same Capability Code, Capability Length, and
 Capability Value.  Note, however, that processing of multiple
@@ -1008,71 +1011,6 @@ The set of capabilities is processed in the same way in either case,
 whether it is enumerated within a single Capabilities Optional Parameter
 of the OPEN message or split across multiple Capabilities Optional
 Parameters. 
-
-#### 4-octet AS Number Capability {#as4byte}
-
-This capability, also called the "Support for 4-octet AS number"
-capability, has been assigned type code 65 by IANA. Its value is the
-Autonomous System number of the sender, encoded as a 4-octet unsigned 
-integer. Its value MUST NOT be 0.
-
-This capability MUST be sent with the OPEN, unless the peer does not
-support capabilities ({{capbackcompat}}).
-
-#### Multiprotocol Extensions Capability {#mpbgpcap}
-
-This capability, also called the "Multiprotocol Extensions for BGP-4"
-capability, or "MP-BGP" capability, has been assigned type code 1 by
-IANA.
-
-This capability SHOULD be sent with the OPEN, unless the peer does not
-support capabilities ({{capbackcompat}}), or the peering is
-configured to use only the legacy NLRI encoding ({{nlrilegacy}}).
-
-The fields in the Capabilities Optional Parameter are set as follows.
-The Capability Code field is set to 1 (which indicates Multiprotocol
-Extensions capabilities).  The Capability Length field is set to 4. The
-Capability Value field is defined as:
-
-~~~~ aasvg
-                     0       7      15      23      31
-                     +-------+-------+-------+-------+
-                     |      AFI      | Res.  | SAFI  |
-                     +-------+-------+-------+-------+
-~~~~
-{: title="Multiprotocol Extensions Capability"}
-
-   The use and meaning of these fields are as follows:
-
-AFI:
- : Address Family Identifier (16 bit), encoded the same way as
-   in {{mpreach}}. AFI 1 denotes IPv4 and AFI 2 denotes IPv6. 
-
-Res.:
- : Reserved (8 bit) field.  MUST be set to 0 by the sender
-   and ignored by the receiver.
-
-SAFI:
- : Subsequent Address Family Identifier (8 bit), encoded the
-   same way as in {{mpreach}}. SAFI 1 denotes unicast routing
-   information and SAFI 2 denotes multicast routing information.
-
-
-A speaker that supports multiple <AFI, SAFI> tuples includes them as
-multiple Capabilities.
-
-To have <!-- a bi-directional --> an exchange of routing information for a
-particular <AFI, SAFI> between a pair of BGP speakers, each such speaker
-MUST advertise to the other the capability to support that particular
-<AFI, SAFI>.
-
-The capability defined in this section operates at AFI/SAFI granularity.
-It does not provide a mechanism to advertise support for individual NLRI
-types or other subtype encodings that may be defined within a particular
-AFI/SAFI. As a result, a BGP speaker may receive NLRI types that it does
-not support even though it has advertised support for that AFI/SAFI.
-(Further discussion, including example cases, can be found in 
-{{typednlri}}.)
 
 ##  UPDATE Message Format {#updatefmt}
 
@@ -1456,6 +1394,74 @@ identity remain recognizable even to implementations that do not support
 every subtype. An example of this approach can be found in {{RFC9871}},
 where route identity can be determined independently of
 route-type-specific extensions.
+
+# Capabilities {#caps}
+
+This section discusses individual capabilities specified in this
+document.
+
+## Multiprotocol Extensions Capability (Type Code 1) {#mpbgpcap}
+
+This capability is also called the "Multiprotocol Extensions for BGP-4"
+capability, or "MP-BGP" capability.
+
+This capability SHOULD be sent with the OPEN, unless the peer does not
+support capabilities ({{capbackcompat}}), or the peering is
+configured to use only the legacy NLRI encoding ({{nlrilegacy}}).
+
+The fields in the Capabilities Optional Parameter are set as follows.
+The Capability Code field is set to 1 (which indicates Multiprotocol
+Extensions capabilities).  The Capability Length field is set to 4. The
+Capability Value field is defined as:
+
+~~~~ aasvg
+                     0       7      15      23      31
+                     +-------+-------+-------+-------+
+                     |      AFI      | Res.  | SAFI  |
+                     +-------+-------+-------+-------+
+~~~~
+{: title="Multiprotocol Extensions Capability"}
+
+   The use and meaning of these fields are as follows:
+
+AFI:
+ : Address Family Identifier (16 bit), encoded the same way as
+   in {{mpreach}}. AFI 1 denotes IPv4 and AFI 2 denotes IPv6. 
+
+Res.:
+ : Reserved (8 bit) field.  MUST be set to 0 by the sender
+   and ignored by the receiver.
+
+SAFI:
+ : Subsequent Address Family Identifier (8 bit), encoded the
+   same way as in {{mpreach}}. SAFI 1 denotes unicast routing
+   information and SAFI 2 denotes multicast routing information.
+
+
+A speaker that supports multiple <AFI, SAFI> tuples includes them as
+multiple Capabilities.
+
+To have <!-- a bi-directional --> an exchange of routing information for a
+particular <AFI, SAFI> between a pair of BGP speakers, each such speaker
+MUST advertise to the other the capability to support that particular
+<AFI, SAFI>.
+
+The capability defined in this section operates at AFI/SAFI granularity.
+It does not provide a mechanism to advertise support for individual NLRI
+types or other subtype encodings that may be defined within a particular
+AFI/SAFI. As a result, a BGP speaker may receive NLRI types that it does
+not support even though it has advertised support for that AFI/SAFI.
+(Further discussion, including example cases, can be found in 
+{{typednlri}}.)
+
+## 4-octet AS Number Capability (Type Code 65) {#as4byte}
+
+This capability is also called the "Support for 4-octet AS number"
+capability. Its value is the Autonomous System number of the sender,
+encoded as a 4-octet unsigned integer. Its value MUST NOT be 0.
+
+This capability MUST be sent with the OPEN, unless the peer does not
+support capabilities ({{capbackcompat}}).
 
 # Path Attributes {#pathattributes}
 
@@ -2115,7 +2121,7 @@ automatically.
 
 For example, a BGP speaker may need to terminate peering if it
 established peering to exchange IPv6 routes and determines that its peer
-does not support Multiprotocol Extensions.
+does not support Multiprotocol Extensions ({{mpbgpcap}}).
 
 If the BGP speaker receives from its peer a capability that it does not
 itself support or recognize, it MUST ignore that capability.  In
@@ -6471,6 +6477,10 @@ Other changes tracked separately:
   
 ## Version 10
 
+- Moved individual capability definitions to their own top-level
+  section, right before the analogous attribute definitions. 
+  (Issue #270)
+  
 - Refactored OPEN Message section. The extended and non-extended
   subsections are now limited to detailing the differences in the wire
   encoding; the main section has common procedural and normative
