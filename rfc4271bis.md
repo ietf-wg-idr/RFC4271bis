@@ -984,13 +984,12 @@ Capability Value:
 The capabilities specified in this document, their formats and uses, are
 discussed in {{caps}}.
 
-BGP speakers SHOULD NOT include more than one instance of a
-capability with the same Capability Code, Capability Length, and
-Capability Value.  Note, however, that processing of multiple
-instances of such capability does not require special handling, as
-additional instances do not change the meaning of the announced
-capability; thus, a BGP speaker MUST be prepared to accept such
-multiple instances.
+BGP speakers SHOULD NOT include more than one instance of a capability
+with the same Capability Code, Capability Length, and Capability Value. 
+Note, however, that processing such repetitions does not require special
+handling, as additional instances do not change the meaning of the
+announced capability; thus, a BGP speaker MUST be prepared to accept
+such multiple instances.
 
 BGP speakers MAY include more than one instance of a capability (as
 identified by the Capability Code) with non-zero Capability Length
@@ -6497,7 +6496,7 @@ Other changes tracked separately:
   order between IPv4 and IPv6 addresses has to be deterministic
   but is implementation-dependent. (Issue #274)
   
-- Small editorial fixes. (Issue #269)(Issue #285)
+- Small editorial fixes. (Issue #269)(Issue #275)(Issue #285)
   
 # TCP Options that May Be Used with BGP {#tcpopts}
 
