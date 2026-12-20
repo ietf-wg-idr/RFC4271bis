@@ -2014,119 +2014,127 @@ message that is sent to indicate an error is empty.
 ## Message Header Error Handling {#msgheadererr}
 
 All errors detected while processing the Message Header MUST be
-indicated by sending the NOTIFICATION message with the Error Code
-Message Header Error.  The Error Subcode elaborates on the specific
-nature of the error.
+indicated by sending a NOTIFICATION message with the Error Code
+Message Header Error. The Error Subcode elaborates on the specific
+nature of the error, as described below.
 
-The expected value of the Marker field of the message header is all
-ones.  If the Marker field of the message header is not as expected,
-then a synchronization error has occurred and the Error Subcode MUST
-be set to Connection Not Synchronized.
+**Connection Not Synchronized** (Subcode 1):
+  : The expected value of the Marker field of the message header is all
+    ones. If the Marker field is not as expected, a synchronization
+    error has occurred.
 
-If at least one of the following is true:
+**Bad Message Length** (Subcode 2):
+  : Any of the following conditions is true:
 
-- if the Length field of the message header is less than 19 or
-  greater than 4,096 (the upper limit is increased by {{RFC8654}}, if
-  used), or
+    * The Length field of the message header is less than 19 or greater
+      than 4,096 (the upper limit is increased by {{RFC8654}}, if used).
 
-- if the Length field of an OPEN message is less than the minimum
-  length of the OPEN message, or
+    * The Length field of an OPEN message is less than the minimum
+      length of the OPEN message.
 
-- if the Length field of an UPDATE message is less than the
-  minimum length of the UPDATE message, or
+    * The Length field of an UPDATE message is less than the minimum
+      length of the UPDATE message.
 
-- if the Length field of a KEEPALIVE message is not equal to 19,
-  or
+    * The Length field of a KEEPALIVE message is not equal to 19.
 
-- if the Length field of a NOTIFICATION message is less than the
-  minimum length of the NOTIFICATION message,
+    * The Length field of a NOTIFICATION message is less than the
+      minimum length of the NOTIFICATION message.
+
+  : The Data field MUST contain the erroneous Length field.
+
   <!-- xxx - or, if the Length field of a message specified in another
    document and supported by the BGP speaker is less than its 
    specified minimum length. -->
   <!-- xxx also, does anyone REALLY send a NOTIFICATION in response
    to a NOTIFICATION? How? make that an xref to the
    NOTIFICATION Message Error Handling section -->
-   
-then the Error Subcode MUST be set to Bad Message Length.  The Data
-field MUST contain the erroneous Length field.
 
-If the Type field of the message header is not recognized, then the
-Error Subcode MUST be set to Bad Message Type.  The Data field MUST
-contain the erroneous Type field.
+**Bad Message Type** (Subcode 3):
+  : The Type field of the message header is not recognized. The Data
+    field MUST contain the erroneous Type field.
 
 ## OPEN Message Error Handling {#openmsgerr}
 
-All errors detected while processing the OPEN message MUST be
-indicated by sending the NOTIFICATION message with the Error Code
-OPEN Message Error.  The Error Subcode elaborates on the specific
-nature of the error.
+All errors detected while processing the OPEN message MUST be indicated
+by sending a NOTIFICATION message with the Error Code OPEN Message
+Error. The Error Subcode elaborates on the specific nature of the error,
+as described below.
 
-If the version number in the Version field of the received OPEN
-message is not supported, then the Error Subcode MUST be set to
-Unsupported Version Number.  The Data field is a 2-octet unsigned
-integer, which indicates the largest, locally-supported version
-number less than the version the remote BGP peer bid (as indicated in
-the received OPEN message), or if the smallest, locally-supported
-version number is greater than the version the remote BGP peer bid,
-then the smallest, locally-supported version number.
+**Unspecific** (Subcode 0):
+  : If a recognized Optional Parameter in the OPEN message is malformed,
+    the Error Subcode MUST be set to Unspecific. This subcode is also
+    used for errors that do not have a more specific subcode.
+    
+**Unsupported Version Number** (Subcode 1):
+  : The version number in the Version field of the received OPEN
+    message is not supported. The Error Subcode MUST be set to
+    Unsupported Version Number. The Data field is a 2-octet unsigned
+    integer, which indicates the largest, locally-supported version
+    number less than the version the remote BGP peer bid (as
+    indicated in the received OPEN message), or if the smallest,
+    locally-supported version number is greater than the version
+    the remote BGP peer bid, then the smallest, locally-supported
+    version number.
 
-If the Autonomous System field of the OPEN message is unacceptable, then
-the Error Subcode MUST be set to Bad Peer AS.  Autonomous System number
-0 is unacceptable. Beyond this requirement, the determination of
-acceptable Autonomous System numbers is outside the scope of this
-protocol.
+**Bad Peer AS** (Subcode 2):
+  : The Autonomous System field of the OPEN message is unacceptable.
+    The Error Subcode MUST be set to Bad Peer AS. Autonomous System
+    number 0 is unacceptable. Beyond this requirement, the
+    determination of acceptable Autonomous System numbers is outside
+    the scope of this protocol.
 
-If the Hold Time field of the OPEN message is unacceptable, then the
-Error Subcode MUST be set to Unacceptable Hold Time.  An
-implementation MUST reject Hold Time values of one or two seconds.
-An implementation MAY reject any proposed Hold Time.  An
-implementation that accepts a Hold Time MUST use the negotiated value
-for the Hold Time.
+**Bad BGP Identifier** (Subcode 3):
+  : The BGP Identifier field of the OPEN message is zero, or it is
+    the same as the BGP Identifier of the local BGP speaker and the
+    message is from an internal peer. The Error Subcode is set to
+    Bad BGP Identifier.
 
-If the BGP Identifier field of the OPEN message is zero, or if it
-is the same as the BGP Identifier of the local BGP speaker and the
-message is from an internal peer, then the Error Subcode is set to
-"Bad BGP Identifier".
+**Unsupported Optional Parameter** (Subcode 4):
+  : One of the Optional Parameters in the OPEN message is not
+    recognized. The Error Subcode MUST be set to Unsupported
+    Optional Parameter. A peer that does not support the extended
+    OPEN format defined in this specification ({{openfmt-ext}})
+    would send such an error in response to receipt of an OPEN
+    message that uses the extended format.
 
-If one of the Optional Parameters in the OPEN message is not
-recognized, then the Error Subcode MUST be set to Unsupported
-Optional Parameter. A peer that does not support the
-extended OPEN format defined in this specification ({{openfmt-ext}}) would
-send such an error in response to receipt of an OPEN message that uses
-the extended format.
+  : If an Optional Parameter with type code 255 is encountered in
+    any position other than that depicted as "Non-Ext OP Type" in
+    {{ext-open}}, it MUST be treated as an unrecognized Optional
+    Parameter and handled as described above.
 
-If an Optional Parameter with type code 255 is encountered in any
-position other than that depicted as "Non-Ext OP Type" in {{ext-open}}
-it MUST be treated as an unrecognized Optional Parameter and handled per
-the above paragraph.
+**Unacceptable Hold Time** (Subcode 6):
+  : The Hold Time field of the OPEN message is unacceptable.
+    The Error Subcode MUST be set to Unacceptable Hold Time.
+    An implementation MUST reject Hold Time values of one or two
+    seconds. An implementation MAY reject any proposed Hold Time.
+    An implementation that accepts a Hold Time MUST use the
+    negotiated value for the Hold Time.
 
-If one of the Optional Parameters in the OPEN message is recognized,
-but is malformed, then the Error Subcode MUST be set to 0
-(Unspecific).
+**Required Capability Not Received** (Subcode 7):
+  : (This subcode was previously named "Unsupported Capability".)
+  
+  : If a BGP speaker is configured to require support for a certain
+    capability and determines that its peer does not support this
+    capability, the speaker MAY terminate peering. If it does so,
+    the Error Subcode MUST be set to Required Capability Not Received.
+    The Data field in the NOTIFICATION message MUST list the set of
+    required capabilities that were missing. Each such capability
+    is encoded in the same way as it would be encoded in the OPEN
+    message.
 
-### Capabilities Optional Parameter Error Handling {#caperror}
+  : The decision to send the message and terminate the peering is
+    local to the speaker. If terminated, such peering SHOULD NOT
+    be re-established automatically.
 
-If the BGP speaker is configured to require support for a certain
-capability, and determines that its peer doesn't support this
-capability, the speaker MAY terminate peering. If it does so, then the
-Error Subcode MUST be set to 7 (Required Capability Not Received). The
-Data field in the NOTIFICATION message MUST list the set of required
-capabilities that were missing.  Each such capability is encoded in the
-same way as it would be encoded in the OPEN message.
+  : For example, a BGP speaker may need to terminate peering if it
+    established peering to exchange IPv6 routes and determines that
+    its peer does not support Multiprotocol Extensions ({{mpbgpcap}}).
 
-The decision to send the message and terminate the peering is local to
-the speaker.  If terminated, such peering SHOULD NOT be re-established
-automatically.
-
-For example, a BGP speaker may need to terminate peering if it
-established peering to exchange IPv6 routes and determines that its peer
-does not support Multiprotocol Extensions ({{mpbgpcap}}).
-
-If the BGP speaker receives from its peer a capability that it does not
-itself support or recognize, it MUST ignore that capability.  In
-particular, a NOTIFICATION message MUST NOT be generated and the BGP
-session MUST NOT be terminated in response to reception of a capability
-that is not supported by the local speaker. 
+  : If a BGP speaker receives from its peer a capability that it does
+    not itself support or recognize, it MUST ignore that capability. In
+    particular, a NOTIFICATION message MUST NOT be generated and the BGP
+    session MUST NOT be terminated in response to reception of a
+    capability that is not supported by the local speaker.
 
 ##  UPDATE Message Error Handling {#updatemsgerr}
 
@@ -2493,31 +2501,33 @@ of a "Send Hold Timer Expired" NOTIFICATION message.
 
 <!-- need a variable for AS_SET support -->
 
-If a BGP speaker receives an unexpected message (e.g., 
-KEEPALIVE/UPDATE/ROUTE-REFRESH message) on a session in OpenSent state,
-it MUST send to the neighbor a NOTIFICATION message with the Error Code
-Finite State Machine Error and the Error Subcode "Receive Unexpected
-Message in OpenSent State".  The Data field is a 1-octet, unsigned
-integer that indicates the type of the unexpected message.
+When any of the errors described below is detected, a BGP speaker MUST
+send a NOTIFICATION message with the Error Code Finite State Machine
+Error and the Error Subcode and Data field contents specified for that
+error.
 
-If a BGP speaker receives an unexpected message (e.g., 
-OPEN/UPDATE/ROUTE-REFRESH message) on a session in OpenConfirm state, it
-MUST send a NOTIFICATION message with the Error Code Finite State
-Machine Error and the Error Subcode "Receive Unexpected Message in
-OpenConfirm State" to the neighbor.  The Data field is a 1-octet,
-unsigned integer that indicates the type of the unexpected message.
+**Unspecified Error** (Subcode 0):
+  : Any error detected by the BGP Finite State Machine that does 
+    not have a more specific subcode (e.g., receipt of an unexpected
+    event). There is no specified content for the Data field.
 
-If a BGP speaker receives an unexpected message (e.g., OPEN message)
-on a session in Established State, it MUST send to the neighbor a
-NOTIFICATION message with the Error Code Finite State Machine Error
-and the Error Subcode "Receive Unexpected Message in Established
-State".  The Data field is a 1-octet, unsigned integer that indicates
-the type of the unexpected message.
+**Receive Unexpected Message in OpenSent State** (Subcode 1):
+  : A BGP speaker receives an unexpected message (e.g.,
+    KEEPALIVE/UPDATE/ROUTE-REFRESH message) on a session in OpenSent
+    state. The Data field is a 1-octet unsigned integer that
+    indicates the type of the unexpected message.
 
-Any other error detected by the BGP Finite State Machine (e.g., receipt of
-an unexpected event) is indicated by sending the NOTIFICATION message
-with the Error Code Finite State Machine Error and the Error Subcode 
-"Unspecified Error". 
+**Receive Unexpected Message in OpenConfirm State** (Subcode 2):
+  : A BGP speaker receives an unexpected message (e.g.,
+    OPEN/UPDATE/ROUTE-REFRESH message) on a session in OpenConfirm
+    state. The Data field is a 1-octet unsigned integer that
+    indicates the type of the unexpected message.
+
+**Receive Unexpected Message in Established State** (Subcode 3):
+  : A BGP speaker receives an unexpected message (e.g., OPEN message)
+    on a session in Established state. The Data field is a
+    1-octet unsigned integer that indicates the type of the unexpected
+    message.
 
 ## Cease {#ceaseerr}
 
@@ -2531,19 +2541,24 @@ exist, the relevant subcode SHOULD be used.
 
 A BGP speaker MAY support the ability to impose a locally-configured
 upper bound on the number of NLRI the speaker is willing to accept from
-a neighbor.  When the upper bound is reached, the speaker, under control
-of local configuration, either rejects routes whose NLRI are not
-already present in the Adj-RIB-In associated with the neighbor (while
-maintaining the BGP connection with the neighbor), or terminates the
-BGP connection with the neighbor. If the BGP speaker decides to
-terminate its BGP connection with a neighbor because the number of NLRI
-received from the neighbor exceeds the locally-configured upper bound,
-then the speaker MUST send the neighbor a NOTIFICATION message with the
-Error Code Cease and the Error Subcode "Maximum Number of Prefixes
-Reached".  The speaker MAY log this locally.  The message MAY include
-the AFI/SAFI and the upper bound in the "Data" field, as shown in
-{{maxprefix}}, where the meaning and use of the <AFI, SAFI> tuple is the
-same as defined elsewhere in this document.
+a neighbor. When the upper bound is reached, the speaker, under control
+of local configuration, either rejects routes whose NLRI are not already
+present in the Adj-RIB-In associated with the neighbor (while
+maintaining the BGP connection with the neighbor), or terminates the BGP
+connection with the neighbor.
+
+The following Error Subcodes are used with the Error Code Cease under
+the conditions described below.
+
+**Maximum Number of Prefixes Reached** (Subcode 1):
+  : If a BGP speaker decides to terminate its BGP connection with a
+    neighbor because the number of NLRI received from the neighbor
+    exceeds the locally-configured upper bound, the speaker MUST send
+    the neighbor a NOTIFICATION message with this Error Subcode. The
+    speaker MAY log this locally. The message MAY include the AFI/SAFI
+    and the upper bound in the Data field, as shown in {{maxprefix}},
+    where the meaning and use of the <AFI, SAFI> tuple is the same as
+    defined elsewhere in this document.
 
 ~~~~ aasvg
     +-------------------------------+
@@ -2556,38 +2571,43 @@ same as defined elsewhere in this document.
 ~~~~
 {: #maxprefix}
 
-If a BGP speaker decides to administratively shut down its peering with
-a neighbor, then the speaker SHOULD send a NOTIFICATION message with the
-Error Code Cease and the Error Subcode "Administrative Shutdown". If used,
-{{RFC9003}} specifies additional information in the Data field.
+**Administrative Shutdown** (Subcode 2): 
+  : When a BGP speaker decides to administratively shut down its peering
+    with a neighbor, it SHOULD send a NOTIFICATION message with this
+    Error Subcode. If used, {{RFC9003}} specifies additional information
+    in the Data field.
 
-If a BGP speaker decides to de-configure a peer, then the speaker SHOULD
-send a NOTIFICATION message with the Error Code Cease and the Error
-Subcode "Peer De-configured".
+**Peer De-configured** (Subcode 3): 
+  : When a BGP speaker decides to de-configure a peer, it SHOULD send a
+    NOTIFICATION message with this Error Subcode.
 
-If a BGP speaker decides to administratively reset the peering with a
-neighbor, then the speaker SHOULD send a NOTIFICATION message with the
-Error Code Cease and the Error Subcode "Administrative Reset". If used,
-{{RFC9003}} specifies additional information in the Data field.
+**Administrative Reset** (Subcode 4): 
+  : When a BGP speaker decides to administratively reset its peering
+    with a neighbor, it SHOULD send a NOTIFICATION message with this
+    Error Subcode. If used, {{RFC9003}} specifies additional information
+    in the Data field.
 
-If a BGP speaker decides to disallow a BGP connection (e.g., the peer is
-not configured locally) after the speaker accepts a transport protocol
-connection, then the BGP speaker SHOULD send a NOTIFICATION message with
-the Error Code Cease and the Error Subcode "Connection Rejected".
+**Connection Rejected** (Subcode 5):
+  : When a BGP speaker decides to disallow a BGP connection (e.g., the
+    peer is not configured locally) after accepting a transport protocol
+    connection, it SHOULD send a NOTIFICATION message with this Error
+    Subcode.
 
-If a BGP speaker decides to administratively reset the peering with a
-neighbor due to a configuration change other than the ones described
-above, then the speaker SHOULD send a NOTIFICATION message with the
-Error Code Cease and the Error Subcode "Other Configuration Change".
+**Other Configuration Change** (Subcode 6): 
+  : When a BGP speaker decides to administratively reset its peering
+    with a neighbor due to a configuration change other than those
+    described above, it SHOULD send a NOTIFICATION message with this
+    Error Subcode.
 
-If a BGP speaker decides to send a NOTIFICATION message with the Error
-Code Cease as a result of the collision resolution procedure (as
-described in {{collision}}), then the subcode SHOULD be set to
-"Connection Collision Resolution".
+**Connection Collision Resolution** (Subcode 7):
+  : When a BGP speaker decides to send a NOTIFICATION message as a result
+    of the collision resolution procedure ({{collision}}), it SHOULD
+    send a NOTIFICATION message with this Error Subcode.
 
-If a BGP speaker runs out of resources (e.g., memory) and decides to
-reset a session, then the speaker MAY send a NOTIFICATION message with
-the Error Code Cease and the Error Subcode "Out of Resources".
+**Out of Resources** (Subcode 8): 
+  : When a BGP speaker runs out of resources (e.g., memory) and decides to
+    reset a session, it MAY send a NOTIFICATION message with this Error
+    Subcode.
 
 ### Receiving a Cease
 
@@ -5516,10 +5536,11 @@ advertise it.
 An implementation of this specification MUST choose one of the following
 options. Either it must use the procedures specified below
 ({{as2byte-procedures}}) when interoperating with OLD BGP speakers, or
-if it does not provide such backward compatibility support, then it
-must terminate a peering attempt from an OLD BGP speaker according to
-the procedures of {{caperror}}, including the "4-octet AS number
-capability" in the data portion.
+if it does not provide such backward compatibility support, then it must
+terminate a peering attempt from an OLD BGP speaker using the Required
+Capability Not Received subcode, according to the procedures of
+{{openmsgerr}}, including the "4-octet AS number capability" in the data
+portion.
 
 ### Interaction between NEW and OLD BGP Speakers {#as2byte-procedures}
 
@@ -6476,6 +6497,11 @@ Other changes tracked separately:
   
 ## Version 10
 
+- Restructure "Sending a Cease" to be more readable, using a 
+  definition list and moving subcodes to the front. Applied the same
+  pattern to OPEN Message Error Handling, Finite State Machine Error
+  Handling and Message Header Error Handling. (Issue #198)
+  
 - Renamed most of the "foo Message Format" sections to "foo Message"
   instead. They cover more than just formats. Renamed the "BGP bar"
   sections to "bar" instead. The "BGP" is obvious in context. (Issue
@@ -6696,7 +6722,7 @@ the following OPEN Message Error subcodes:
 | Unsupported Optional Parameter| 4     | See {{openmsgerr}} |
 | [Deprecated]                  | 5     | See {{RFC4271}} Appendix A  |
 | Unacceptable Hold Time        | 6     | See {{openmsgerr}} |
-| Required Capability Not Received | 7  | See {{caperror}} |
+| Required Capability Not Received | 7  | See {{openmsgerr}} |
 
 IANA maintains a subregistry below the BGP Error Subcodes registry
 called "UPDATE Message Error subcodes". IANA is requested to rename this
