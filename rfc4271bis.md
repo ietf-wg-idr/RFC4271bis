@@ -6490,7 +6490,7 @@ Other changes tracked separately:
   order between IPv4 and IPv6 addresses has to be deterministic
   but is implementation-dependent. (Issue #274)
   
-- Small editorial fixes. (Issue #285)
+- Small editorial fixes. (Issue #269)(Issue #285)
   
 # TCP Options that May Be Used with BGP {#tcpopts}
 
