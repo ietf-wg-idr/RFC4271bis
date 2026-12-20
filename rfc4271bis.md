@@ -970,8 +970,8 @@ triple is encoded as shown below:
 The use and meaning of these fields are as follows:
 
 Capability Code:
-  : Capability Code is a 1-octet unsigned integer that unambiguously 
-    identifies individual capabilities.
+  : Capability Code is a 1-octet unsigned integer that identifies
+    individual capabilities.
 
 Capability Length:
   : Capability Length is a 1-octet unsigned integer that contains 
