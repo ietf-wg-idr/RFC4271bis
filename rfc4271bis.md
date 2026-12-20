@@ -725,15 +725,20 @@ Type:
 
   : {{RFC2918}} defines one more type code, ROUTE-REFRESH.
 
-
 ##  OPEN Message Format {#openfmt}
 
 After a TCP connection is established, the first message sent by each
-side is an OPEN message.  If the OPEN message is acceptable, a
-KEEPALIVE message confirming the OPEN is sent back.
+side is an OPEN message.  If the OPEN message is acceptable, a KEEPALIVE
+message confirming the OPEN is sent back.
 
-In addition to the fixed-size BGP header, the OPEN message contains
-the following fields:
+There are two variants of the OPEN message: Non-Extended and Extended.
+The variant used depends on the total length of the Optional Parameters,
+including any Capabilities, to be included.  These variants differ only
+in the encoding of their final fields. Their initial fields are
+identical in syntax and semantics.
+
+In addition to the fixed-size BGP header, the OPEN message common
+portion contains the following fields:
 
 ~~~~ aasvg
  0                   1                   2                   3
@@ -746,15 +751,13 @@ the following fields:
 |           Hold Time           |
 +-------------------------------+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
 |                         BGP Identifier                        |
-+---------------+-----------------------------------------------+
-| Opt Parm Len  |
-+---------------+-----------------------------------------------+
++---------------------------------------------------------------+
 |                                                               |
-|             Optional Parameters (variable)                    |
+....             Optional Parameters (variable)              ....
 |                                                               |
 +---------------------------------------------------------------+
 ~~~~
-{: title="OPEN Message Format (non-extended variant)"}
+{: title="OPEN Message common portion"}
 
 Version:
   : This 1-octet unsigned integer indicates the protocol version
@@ -791,130 +794,139 @@ BGP Identifier:
      Identifier to a valid BGP Identifier. The value of the BGP
      Identifier is determined upon startup and is the same for every
      local interface and BGP peer.
+     
+Optional Parameters:
+   : The OPEN message will ordinarily include one or more Optional
+     Parameters following the common portion. Their encoding and 
+     decoding are described below.
+     
+When encoding the message, the choice of which Optional Parameters
+encoding to use is determined as follows:
 
-Optional Parameters Length:
-  : This 1-octet unsigned integer indicates the total length of the
-    Optional Parameters field in octets.  If the value of this
-    field is zero, no Optional Parameters are present. If the 
-    length of the parameters to be encoded exceeds 255 octets, the 
-    extended variant ({{openfmt-ext}}) is used instead.
+1. If there are 0-255 octets to be encoded, the Non-Extended encoding
+   SHOULD be used; see {{openfmt-nonext}}.
+
+2. Otherwise, use the Extended encoding; see {{openfmt-ext}}.
+     
+When decoding the message, the Optional Parameters encoding in use is
+determined as follows:
+     
+1. Examine the first octet of the Optional Parameters field. If its
+   value is 0, there are no Optional Parameters.
+
+2. Otherwise, examine the following octet. If its value is 255, the
+   Extended encoding is in use; see {{openfmt-ext}}. 
+  
+3. Otherwise, the Non-Extended encoding is in use; see
+   {{openfmt-nonext}}.
+
+The following have the same semantics in both encodings:
+
+Length:
+  : The length of the Optional Parameters is encoded as an unsigned
+    integer.  The size and location of this integer depend on the
+    encoding in use.
 
 Optional Parameters:
   : This field contains a list of optional parameters, in which
     each parameter is encoded as a <Parameter Type, Parameter
-    Length, Parameter Value> triplet. If the length of the 
-    parameters to be encoded exceeds 255 octets, the extended
-    variant ({{openfmt-ext}}) is used instead.
+    Length, Parameter Value> triplet: 
 
 ~~~~ aasvg
-     0                   1
-     0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5
-    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-...
-    |  Parm. Type   | Parm. Length  |  Parameter Value (variable)
-    +---------------+---------------+-------...
+          +----------------------------------+
+          | Parameter Type (1 octet)         |
+          +----------------------------------+
+          | Parameter Length (1 or 2 octets) |
+          +----------------------------------+
+          |                                  |
+          .... Parameter Value (variable) ....
+          |                                  |
+          +----------------------------------+
 ~~~~
-{: title="Optional Parameters (non-extended variant)"}
+{: title="Optional Parameter Format"}
 
-  > Parameter Type is a 1-octet field that unambiguously identifies 
-  individual parameters.  Parameter Length is a 1-octet field that
-  contains the length of the Parameter Value field in octets.  Parameter
-  Value is a variable-length field that is interpreted according to the
-  value of the Parameter Type field. If the length of the parameters to
-  be encoded exceeds 255 octets, the extended variant ({{openfmt-ext}}) is
-  used instead.
+Parameter Type:
+  : A 1-octet field that identifies individual parameters.  
+  
+Parameter Length:
+  : A 1-octet or 2-octet (depending on encoding in use) unsigned integer
+    that contains the length of the Parameter Value field in octets.  
+  
+Parameter Value:
+  : A variable-length field that is interpreted according to the value
+    of the Parameter Type field. 
 
 The minimum length of the OPEN message is 29 octets (including the
 message header).
 
-### OPEN Message Format (Extended Variant) {#openfmt-ext}
+The preference for the non-extended encoding preserves backward
+compatibility. Configuration MAY override this preference to force use
+of the extended encoding, for example, to test that a peer supports this
+specification. An implementation MUST accept an OPEN message using the
+extended encoding even if the length of the Optional Parameters is 255
+octets or less.
 
-This version of the OPEN message is identical to that defined above,
-except for its encoding of the optional parameters. To preserve backward
-compatibility, the non-extended format ({{openfmt}}) SHOULD be used except
-when the length of the parameters to be encoded exceeds 255 octets, when
-this format MUST be used. Configuration MAY override this to force the
-extended format to be used in all cases; this might be used, for
-example, to test that a peer supports this specification. In any case,
-an implementation MUST accept an OPEN message that uses the encoding of
-this section even if the length of the Optional Parameters is 255
-or less.
-
-This encoding permits transmission of larger sets of Optional
-Parameters, including Capabilities ({{capabilities}}), than can be represented
-using the non-extended OPEN message encoding. 
+### OPEN Message Format (Non-Extended Variant) {#openfmt-nonext}
 
 ~~~~ aasvg
- 0                   1                   2                   3
- 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1
-+-+-+-+-+-+-+-+-+
-|    Version    |
-+---------------+-+-+-+-+-+-+-+-+
-|  My Legacy Autonomous System  |
-+-------------------------------+
-|           Hold Time           |
-+-------------------------------+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-|                         BGP Identifier                        |
+....                      BGP Identifier                     ....
++---------------+-----------------------------------------------+
+| Opt Parm Len  |                                               |
++---------------+                                               |
+|                                                               |
+....             Optional Parameters (variable)              ....
+|                                                               |
++---------------------------------------------------------------+
+~~~~
+{: title="OPEN Message Format (non-extended variant)"}
+
+Optional Parameters Length ("Opt Parm Len"):
+  : A 1-octet unsigned integer; its value is the Length described in the
+    parent subsection. If its value is 0, no Optional Parameters are
+    present. Note that the value can be 255, if the size of Optional
+    Parameters is exactly 255 octets.
+    
+Optional Parameters:
+  : As described in the parent subsection.
+
+When this encoding is in use, the Parameter Length field of each
+optional parameter occupies 1 octet. 
+
+### OPEN Message Format (Extended Variant) {#openfmt-ext}
+
+~~~~ aasvg
+....                      BGP Identifier                     ....
 +---------------+---------------+-------------------------------+
 |Non-Ext OP Len.|Non-Ext OP Type|  Extended Opt. Parm. Length   |
 +---------------+---------------+-------------------------------+
 |                                                               |
-|             Optional Parameters (variable)                    |
+....             Optional Parameters (variable)              ....
 |                                                               |
 +---------------------------------------------------------------+
 ~~~~
 {: title="OPEN Message Format (extended variant)" #ext-open}
 
-Only the fields that differ from those of the non-extended variant
-are defined below.
-
 Non-Extended Optional Parameters Length ("Non-Ext OP Len"):
-  : This 1-octet unsigned integer MUST be set to 255. Its value 
+  : This 1-octet unsigned integer MUST be set to 255 (this is for
+    historical reasons; the value is not used). Its value 
     MUST be ignored on receipt once the use of the extended format 
-    is determined positively by inspection of the Non-Extended 
-    Optional Parameters Type (Non-Ext OP Type) field.
-
+    is determined positively as described in the parent subsection.
+    
 Non-Extended Optional Parameters Type ("Non-Ext OP Type"):
   : The 1-octet field following the Non-Ext OP Len (which would 
     be the first Optional Parameter Type field in the non-extended
     format and is called "Non-Ext OP Type" in the figure above) MUST be
     set to 255 on transmission. On receipt, a value of 255 for this
-    field is the indication that the extended format is in use.
-    
+    field is the indication that the extended format is in use, as 
+    described in the parent subsection.
+
 Extended Optional Parameters Length ("Extended Opt. Parm. Length"):
-  : This 2-octet unsigned integer indicates the total length of 
-    the Optional Parameters field in octets. If the value of this field
-    is zero, no Optional Parameters are present.
-
-Optional Parameters:
-  : This field contains a list of optional parameters, in which
-    each parameter is encoded as a <Parameter Type, Parameter
-    Length, Parameter Value> triplet. The rules for encoding Optional 
-    Parameters are unchanged with respect to those above, except that 
-    the Parameter Length field is extended to be a two-octet 
-    unsigned integer.
-
-~~~~ aasvg
-     0                   1                   2
-     0 1 2 3 4 5 6 7 8 9 0 1 2 3 4 5 6 7 8 9 0 1 2 3 4
-    +-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+-+
-    |  Parm. Type   |        Parameter Length       |
-    +---------------+-------------------------------+
-    |                                               |
-    |            Parameter Value (variable)         |
-    |                                               |
-    +-----------------------------------------------+
-~~~~
-{: title="Optional Parameters (extended variant)"}
-
-In parsing an OPEN message, if the one-octet Optional Parameters Length
-field (labeled "Non-Ext OP Len." in {{ext-open}}) is non-zero, a BGP
-speaker MUST use the value of the octet following the one-octet Optional
-Parameters Length field (labeled "Non-Ext OP Type" in {{ext-open}}) to
-determine both the encoding of the Optional Parameters length and the
-size of the Parameter Length field of individual Optional Parameters. If
-the value of the "Non-Ext OP Type" field is 255, then the encoding
-described in this subsection is used for the Optional Parameters length.
-Otherwise, the encoding defined in {{openfmt}} is used.
+  : A 2-octet unsigned integer; its value is the Length described in the
+    parent subsection. If its value is 0, no Optional Parameters are
+    present.
+    
+When this encoding is in use, the Parameter Length field of each
+optional parameter occupies 2 octets. 
 
 ### Capabilities Optional Parameter (Parameter Type 2) {#capabilities}
 
@@ -6458,6 +6470,11 @@ Other changes tracked separately:
   since the general "address of a peer" is not actionable. (Issue #281)
   
 ## Version 10
+
+- Refactored OPEN Message section. The extended and non-extended
+  subsections are now limited to detailing the differences in the wire
+  encoding; the main section has common procedural and normative
+  information. (Issue #271)
 
 - In the final tie-break step, make it explicit that the sorting
   order between IPv4 and IPv6 addresses has to be deterministic
