@@ -2599,17 +2599,16 @@ the conditions described below.
 ### Receiving a Cease
 
 It is RECOMMENDED that a BGP speaker behave as though the
-DampPeerOscillations attribute ({{fsm}}) were true for this peer when
-re-trying a BGP connection after the speaker receives a Cease
-NOTIFICATION message with a subcode of "Administrative Shutdown",
-"Peer De-configured", "Connection Rejected", or "Out of Resources".
+DampPeerOscillations attribute ({{fsm}}) were TRUE when retrying a BGP
+connection after receiving a Cease NOTIFICATION message with a subcode
+of "Administrative Shutdown", "Peer De-configured", "Connection
+Rejected", or "Out of Resources".
+
 An implementation SHOULD impose an upper bound on the number of
-consecutive automatic retries.  Once this bound is reached, the
-implementation would stop re-trying any BGP connections until some
-administrative intervention, i.e., set the AllowAutomaticStart
-attribute ({{fsm}}) to FALSE.
-<!-- xxx this para is generally awkwardly phrased; also, I question 
- if the i.e. should be e.g. -->
+consecutive automatic retries. Once this bound is reached, automatic
+retries cease until administrative intervention occurs. For example, the
+implementation can set the AllowAutomaticStart attribute ({{fsm}}) to
+FALSE.
 
 ## BGP Connection Collision Detection {#collision}
 
