@@ -2018,6 +2018,9 @@ indicated by sending a NOTIFICATION message with the Error Code
 Message Header Error. The Error Subcode elaborates on the specific
 nature of the error, as described below.
 
+An exception to the above is that any error detected in the header of a
+NOTIFICATION message is handled according to {{notif_error}}.
+
 **Connection Not Synchronized** (Subcode 1):
   : The expected value of the Marker field of the message header is all
     ones. If the Marker field is not as expected, a synchronization
@@ -2037,17 +2040,11 @@ nature of the error, as described below.
 
     * The Length field of a KEEPALIVE message is not equal to 19.
 
-    * The Length field of a NOTIFICATION message is less than the
-      minimum length of the NOTIFICATION message.
-
   : The Data field MUST contain the erroneous Length field.
 
   <!-- xxx - or, if the Length field of a message specified in another
    document and supported by the BGP speaker is less than its 
    specified minimum length. -->
-  <!-- xxx also, does anyone REALLY send a NOTIFICATION in response
-   to a NOTIFICATION? How? make that an xref to the
-   NOTIFICATION Message Error Handling section -->
 
 **Bad Message Type** (Subcode 3):
   : The Type field of the message header is not recognized. The Data
@@ -2467,7 +2464,7 @@ exchanged with the peer).
 An UPDATE message with a malformed AGGREGATOR attribute SHALL be handled
 using the approach of "attribute discard".
 
-## NOTIFICATION Message Error Handling
+## NOTIFICATION Message Error Handling {#notif_error}
 
 If a peer sends a NOTIFICATION message, and the receiver of the
 message detects an error in that message, the receiver cannot use a
@@ -6521,7 +6518,10 @@ Other changes tracked separately:
 - In the final tie-break step, make it explicit that the sorting
   order between IPv4 and IPv6 addresses has to be deterministic
   but is implementation-dependent. (Issue #274)
-  
+
+- A NOTIFICATION can't be sent in response to an error in a
+  NOTIFICATION. Not even if it's a header error. (Issue #294)
+
 - Small editorial fixes. (Issue #269)(Issue #275)(Issue #285)
   
 # TCP Options that May Be Used with BGP {#tcpopts}
