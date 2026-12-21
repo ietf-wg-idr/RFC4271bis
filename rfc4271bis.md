@@ -100,6 +100,7 @@ informative:
   RFC9871:
   I-D.ietf-idr-bgp-issues:
   IANA.address-family-numbers:
+  IANA.subsequent-address-family-numbers:
 
   IS10747:
     title: "Information Processing Systems - Telecommunications and Information Exchange between Systems - Protocol for Exchange of Inter-domain Routeing Information among Intermediate Systems to Support Forwarding of ISO 8473 PDUs"
@@ -1527,9 +1528,9 @@ The attribute is encoded as shown below:
 
 ~~~~ aasvg
         +---------------------------------------------------------+
-        | Address Family Identifier (2 octets)                    |
-        +---------------------------------------------------------+
-        | Subsequent Address Family Identifier (1 octet)          |
+        | Address Family Identifier (2 octets)          ^  a.k.a. |
+        +-----------------------------------------------|  AFI/   |
+        | Subsequent Address Family Identifier (1 octet)v  SAFI   |
         +---------------------------------------------------------+
         | Length of Next Hop Network Address (1 octet)  ^  a.k.a. |
         +---------------------------------------------- |  Next   |
@@ -1544,45 +1545,39 @@ The attribute is encoded as shown below:
 
 The use and meaning of these fields are as follows:
 
-**Address Family Identifier** (AFI):
-  : This field in combination with the Subsequent Address Family
-     Identifier field identifies the set of Network Layer protocols to
-     which the address carried in the Next Hop field must belong, the
-     way in which the address of the next hop is encoded, and the
-     semantics of the Network Layer Reachability Information that
-     follows.  If the Next Hop is allowed to be from more than one
-     Network Layer protocol, the encoding of the Next Hop MUST provide a
-     way to determine its Network Layer protocol. 
-
-  : Presently defined values for the Address Family Identifier field
-     are specified in the IANA's Address Family Numbers registry
+**AFI/SAFI**:
+  : These two fields, in combination, identify the set of Network Layer
+    protocols to which the address carried in the Next Hop field must
+    belong, the way in which the address of the next hop is encoded, and
+    the semantics of the Network Layer Reachability Information that
+    follows.  If the Next Hop is allowed to be from more than one
+    Network Layer protocol, the encoding of the Next Hop MUST provide a
+    way to determine its Network Layer protocol. 
+     
+   * **Address Family Identifier** (AFI):
+     Presently defined values for the Address Family Identifier field
+     are specified in IANA's Address Family Numbers registry
      {{IANA.address-family-numbers}}.
    
-**Subsequent Address Family Identifier** (SAFI):
-   : This field in combination with the Address Family Identifier
-     field identifies the set of Network Layer protocols to which the
-     address carried in the Next Hop must belong, the way in which the
-     address of the next hop is encoded, and the semantics of the
-     Network Layer Reachability Information that follows.  If the Next
-     Hop is allowed to be from more than one Network Layer protocol, the
-     encoding of the Next Hop MUST provide a way to determine its
-     Network Layer protocol.
+  * **Subsequent Address Family Identifier** (SAFI):
+    Presently defined values for the Subsequent Address Family Identifier
+    field are specified in IANA's Subsequent Address Family Numbers registry
+    {{IANA.subsequent-address-family-numbers}}.
+
+**Next Hop**:
+  : Together, these fields identify the next hop associated with the 
+    NLRI contained in the attribute.
+  
+  * **Length of Next Hop Network Address**:
+    A 1-octet field whose value expresses the length of the "Network
+    Address of Next Hop" field, measured in octets.
      
-     <!-- xxx it would be nice to factor out the redundant text from 
-      afi and safi -->
-
-**Length of Next Hop Network Address**:
-   : A 1-octet field whose value expresses the length of the "Network
-     Address of Next Hop" field, measured in octets. Collectively, this
-     field and the next are also called the "Next Hop field."
-
-**Network Address of Next Hop**:
-   : A variable-length field that contains the Network Address of the next
-     router on the path to the destination system.  The Network Layer
-     protocol associated with the Network Address of the Next Hop is
-     identified by a combination of <AFI, SAFI> carried in the
-     attribute. Collectively, this field and the previous are also
-     called the "Next Hop field."
+  * **Network Address of Next Hop**:
+    A variable-length field that contains the Network Address of the
+    next router on the path to the destination system.  The Network
+    Layer protocol associated with the Network Address of the Next Hop
+    is identified by a combination of <AFI, SAFI> carried in the
+    attribute. 
 
 **Reserved**:
    : A 1-octet field that MUST be set to 0, and MUST be ignored
@@ -1721,9 +1716,9 @@ The attribute is encoded as shown below:
 
 ~~~~ aasvg
         +---------------------------------------------------------+
-        | Address Family Identifier (2 octets)                    |
-        +---------------------------------------------------------+
-        | Subsequent Address Family Identifier (1 octet)          |
+        | Address Family Identifier (2 octets)          ^  a.k.a. |
+        +-----------------------------------------------|  AFI/   |
+        | Subsequent Address Family Identifier (1 octet)v  SAFI   |
         +---------------------------------------------------------+
         | Withdrawn Routes (variable)                             |
         +---------------------------------------------------------+
@@ -1732,20 +1727,20 @@ The attribute is encoded as shown below:
 
 The use and meaning of these fields are as follows:
 
-**Address Family Identifier** (AFI): 
-: This field in combination with the Subsequent Address Family
- Identifier field identifies the semantics of Withdrawn Routes 
- Network Layer Reachability Information carried in the attribute.
-
- : Presently defined values for the Address Family Identifier
- field are specified in the IANA's Address Family Numbers
- registry {{IANA.address-family-numbers}}.
-
-**Subsequent Address Family Identifier** (SAFI):
-: This field in combination with the Address Family Identifier
- field identifies the semantics of Withdrawn Routes Network
- Layer Reachability Information carried in the attribute.
- <!-- xxx why aren't we also referencing the iana safi reg? -->
+**AFI/SAFI**:
+  : These two fields, in combination, identify the semantics of
+    Withdrawn Routes Network Layer Reachability Information carried in
+    the attribute.
+     
+   * **Address Family Identifier** (AFI):
+     Presently defined values for the Address Family Identifier field
+     are specified in IANA's Address Family Numbers registry
+     {{IANA.address-family-numbers}}.
+   
+  * **Subsequent Address Family Identifier** (SAFI):
+    Presently defined values for the Subsequent Address Family Identifier
+    field are specified in IANA's Subsequent Address Family Numbers registry
+    {{IANA.subsequent-address-family-numbers}}.
 
 **Withdrawn Routes Network Layer Reachability Information**:
  : A variable-length field that contains the NLRI being withdrawn.
@@ -6511,6 +6506,9 @@ Other changes tracked separately:
   
 - The hold timer is tracking the negotiated HoldTime, which isn't
   necessarily the HoldTime we proposed in our OPEN. (Issue #297)
+  
+- Refactor MP_REACH_NLRI and MP_UNREACH_NLRI to remove text
+  duplicated between AFI and SAFI. (Issue #299)
 
 - Small editorial fixes. (Issue #269)(Issue #275)(Issue #285)
   
