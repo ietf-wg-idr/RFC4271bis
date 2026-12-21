@@ -2307,8 +2307,6 @@ Flags conflicts with their specified values, then the attribute MUST be
 treated as malformed and the "treat-as-withdraw" approach used, unless
 the specification for the attribute mandates different handling for
 incorrect Attribute Flags.
-<!-- xxx this is a sudden transition - we were talking about the
- header, now we're talking about the attributes -->
 
 If any attribute is received with its Optional bit clear, but is not
 recognized, the "treat-as-withdraw" approach MUST be used.
