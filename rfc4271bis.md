@@ -572,8 +572,7 @@ previously advertised route is no longer available for use:
 
 * the BGP speaker connection can be closed, which implicitly
    removes all routes the pair of speakers had advertised to each
-   other from service.
-   <!-- xxx modified by GR -->
+   other from service. ({{RFC4724}}, if used, modifies this.)
 
 Changing the attribute(s) of a route is accomplished by advertising a
 replacement route.  The replacement route carries new (changed)
@@ -5205,8 +5204,6 @@ in the post-policy Adj-RIB-Out, Update-Send withdraws it.
 Changes to a post-policy Adj-RIB-Out that are superseded before the
 associated UPDATE messages have been sent need not result in UPDATE
 messages. Only the most recent state needs to be advertised. 
-<!-- xxx see my comment below in {#mrai} about where to document/
-mandate state compression. -->
 
 If, due to the limits on the maximum size of an UPDATE message (see
 {{msgformat}}), a single route doesn't fit into the message, the BGP
