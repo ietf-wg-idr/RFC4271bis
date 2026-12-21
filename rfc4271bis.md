@@ -784,9 +784,9 @@ portion contains the following fields:
     Hold Time and the Hold Time received in the OPEN message.  The
     Hold Time MUST be either zero or at least three seconds.  An
     implementation MAY reject connections on the basis of the Hold
-    Time.  The calculated value indicates the maximum number of
-    seconds that may elapse between the receipt of successive
-    KEEPALIVE and/or UPDATE messages from the sender.
+    Time.  The calculated value, or "negotiated HoldTime," indicates the
+    maximum number of seconds that may elapse between the receipt of
+    successive KEEPALIVE and/or UPDATE messages from the sender.
 
 **BGP Identifier**:
    : This 4-octet unsigned integer indicates the BGP Identifier of
@@ -2469,12 +2469,9 @@ outside the scope of this document.
 
 ##  Hold Timer Expired Error Handling {#holdtimerexperr}
 
-If a system does not receive at least one BGP message within the period
-specified in the Hold Time field of the OPEN message, then the
-NOTIFICATION message with the Hold Timer Expired Error Code is sent and
-the BGP connection is closed.
-<!-- xxx it's not exactly "within the period specified in the OPEN",
- though, is it? It's the negotiated period, which is min(both OPENs) -->
+If a system does not receive at least one BGP message within the
+negotiated HoldTime, then the NOTIFICATION message with the Hold Timer
+Expired Error Code is sent and the BGP connection is closed.
 
 ## Send Hold Timer Expired Error Handling {#sendholdtimerexperr}
 
@@ -6506,6 +6503,9 @@ Other changes tracked separately:
 
 - A NOTIFICATION can't be sent in response to an error in a
   NOTIFICATION. Not even if it's a header error. (Issue #294)
+  
+- The hold timer is tracking the negotiated HoldTime, which isn't
+  necessarily the HoldTime we proposed in our OPEN. (Issue #297)
 
 - Small editorial fixes. (Issue #269)(Issue #275)(Issue #285)
   
