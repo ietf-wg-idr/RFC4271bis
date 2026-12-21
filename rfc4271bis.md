@@ -2192,7 +2192,7 @@ Total Attribute Length MUST be relied upon to enable the beginning of
 the NLRI field to be located.
 
 For all path attributes other than those specified as having an
-attribute length that may be zero, it SHALL be considered a syntax error <!-- xxx is this needed? as clear as possible? -->
+attribute length that may be zero, it SHALL be considered a syntax error
 for the attribute to have a length of zero.  Of the path attributes
 considered in this specification, only AS_PATH and ATOMIC_AGGREGATE can
 validly have an attribute length of zero.
@@ -5397,13 +5397,9 @@ the scope of this specification; see discussion in
  collect all the configurable values. Maybe I'm borrowing 
  trouble. -->
 
-BGP employs four timers: ConnectRetryTimer (see {{fsm}}), HoldTimer (see
-{{openfmt}}), KeepaliveTimer (see {{fsm}}), and
+BGP has four mandatory timers for each session: ConnectRetryTimer (see
+{{fsm}}), HoldTimer (see {{openfmt}}), KeepaliveTimer (see {{fsm}}), and
 MinRouteAdvertisementIntervalTimer (see {{mrai}}).
-<!-- xxx perhaps four mandatory timers, and perhaps "has" instead of
- "employs". 
- jhaas adds, "Some emphasis that these things are per-session would also
- be appreciated" -->
 
 Three optional timers MAY be supported: DelayOpenTimer, IdleHoldTimer
 and SendHoldTimer.  {{fsm}} describes their use.
