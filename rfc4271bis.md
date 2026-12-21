@@ -415,6 +415,10 @@ extensions even at time of writing.
 
 # Summary of Operation
 
+<!-- xxx there's at least one RFC 2119 keyword in this section.
+ ISTM that a "summary of operation" is not the right place to make
+ normative requirements. -->
+
 The Border Gateway Protocol (BGP) is an inter-Autonomous System
 routing protocol.  It is built on experience gained with EGP (as
 defined in {{?RFC904}}) and EGP usage in the NSFNET Backbone (as
@@ -490,16 +494,17 @@ The initial data flow (sometimes called "initial convergence")
 is the portion of the BGP routing table that is
 allowed by the export policy, called the Adj-Ribs-Out (see {{rib}}).
 Following the initial convergence, an "End-of-RIB" (EoR) indication
-is sent, to signal that convergence has completed. 
+is sent to signal that convergence has completed. 
 
-Incremental updates are sent as the routing tables change.  <!-- BGP does
-not require a periodic refresh of the routing table. -->  To allow local
-policy changes to have the correct effect without resetting any BGP
-connections, a BGP speaker SHOULD either retain the current
-version of the routes advertised to it by all of its peers for the
-duration of the connection, or make use of the Route Refresh
-extension {{?RFC2918}}.
-<!-- xxx this might be the place to mention state compression -->
+Incremental updates are sent as the routing tables change.  To allow
+local policy changes to have the correct effect without resetting any
+BGP connections, a BGP speaker SHOULD either retain the current version
+of the routes advertised to it by all of its peers for the duration of
+the connection, or make use of the Route Refresh extension {{?RFC2918}}.
+
+BGP does not require periodic refresh of the routing table. State
+compression can reduce the number of incremental UPDATE messages by
+eliding intermediate route advertisements.
 
 Messages are sent periodically to ensure that the
 connection is live.  If the session is otherwise quiet, the KEEPALIVE
