@@ -1902,6 +1902,10 @@ prior to determining the degree of preference of the route and prior
 to performing route selection (Decision Process phases 1 and 2).  See
 {{phase2tiebreak}} for necessary restrictions on this.
 
+An implementation can optionally compare MULTI_EXIT_DISC values across
+routes learned from different neighboring ASes, as described in
+{{phase2tiebreak}}.
+
 Considerations for the deployment of this attribute are given in
 {{RFC7964}}.
 
@@ -5021,13 +5025,14 @@ as those described here.
 * Remove from consideration all routes that are not tied for
    having the lowest Origin number in their Origin attribute.
 
-* Remove from consideration routes with less-preferred
-   MULTI_EXIT_DISC attributes.  MULTI_EXIT_DISC is only comparable
-   between routes learned from the same neighboring AS (the
-   neighboring AS is determined from the AS_PATH attribute).
-   Routes that do not have the MULTI_EXIT_DISC attribute are
-   considered to have the lowest possible MULTI_EXIT_DISC value.
-   ({{RFC5065}}, if used, modifies this procedure.)
+* Remove from consideration routes with less-preferred MULTI_EXIT_DISC
+  attributes.  MULTI_EXIT_DISC is only comparable between routes learned
+  from the same neighboring AS (the neighboring AS is determined from
+  the AS_PATH attribute). This restriction can be relaxed by
+  configuration, as described below. Routes that do not have the
+  MULTI_EXIT_DISC attribute are considered to have the lowest possible
+  MULTI_EXIT_DISC value. ({{RFC5065}}, if used, modifies this
+  procedure.)
 
 > This is also described in the following procedure:
 <!-- RFCEd: I wasn't sure how to get the indent right for the above. It's part of the previous paragraph, shouldn't get a new bullet, should get the same indent. Same for the later paragraphs that I've crudely indented. -->
@@ -6460,6 +6465,9 @@ Other changes tracked separately:
   
 ## Version 10
 
+- Cleaned up two missed cases of mentioning always-compare-med.
+  (Issue #176)
+  
 - Restructure "Sending a Cease" to be more readable, using a 
   definition list and moving subcodes to the front. Applied the same
   pattern to OPEN Message Error Handling, Finite State Machine Error
