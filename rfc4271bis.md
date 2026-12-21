@@ -5277,15 +5277,6 @@ times while awaiting the expiration of
 MinRouteAdvertisementIntervalTimer, the last route selected SHALL be
 advertised at the end of MinRouteAdvertisementIntervalTimer, and the 
 intermediate selections SHALL NOT be advertised.
-<!-- xxx Issue #282 proposes to move the mandate to Update-Send. -->
-
-####  Frequency of Route Origination {#freqoforigination}
-
-The parameter MinASOriginationIntervalTimer determines the minimum
-amount of time that must elapse between successive advertisements of
-changes originating within the advertising BGP speaker's autonomous
-system.
-<!-- xxx Issue #279. This section tentatively to be deleted. -->
 
 ### Aggregating Routing Information {#aggregating}
 
@@ -5420,11 +5411,10 @@ the scope of this specification; see discussion in
  collect all the configurable values. Maybe I'm borrowing 
  trouble. -->
 
-BGP employs five timers: ConnectRetryTimer (see {{fsm}}), HoldTimer
-(see {{openfmt}}), KeepaliveTimer (see {{fsm}}),
-MinASOriginationIntervalTimer (see {{freqoforigination}}), and
+BGP employs four timers: ConnectRetryTimer (see {{fsm}}), HoldTimer (see
+{{openfmt}}), KeepaliveTimer (see {{fsm}}), and
 MinRouteAdvertisementIntervalTimer (see {{mrai}}).
-<!-- xxx perhaps five mandatory timers, and perhaps "has" instead of
+<!-- xxx perhaps four mandatory timers, and perhaps "has" instead of
  "employs". 
  jhaas adds, "Some emphasis that these things are per-session would also
  be appreciated" -->
@@ -5457,9 +5447,6 @@ The KeepaliveTime is a mandatory FSM attribute that stores the
 initial value for the KeepaliveTimer.  The suggested default value
 for the KeepaliveTime is 1/3 of the HoldTime.
 
-The suggested default value for the MinASOriginationIntervalTimer is
-15 seconds.
-
 The suggested default value for the
 MinRouteAdvertisementIntervalTimer on EBGP connections is 30 seconds.
 
@@ -5472,11 +5459,11 @@ configurable.
 
 To minimize the likelihood that the distribution of BGP messages by a
 given BGP speaker will contain peaks, jitter SHOULD be applied to the
-timers associated with MinASOriginationIntervalTimer, KeepaliveTimer,
-MinRouteAdvertisementIntervalTimer, and ConnectRetryTimer.  A given
-BGP speaker MAY apply the same jitter to each of these quantities,
-regardless of the destinations to which the updates are being sent;
-that is, jitter need not be configured on a per-peer basis.
+timers associated with KeepaliveTimer,
+MinRouteAdvertisementIntervalTimer, and ConnectRetryTimer.  A given BGP
+speaker MAY apply the same jitter to each of these quantities,
+regardless of the destinations to which the updates are being sent; that
+is, jitter need not be configured on a per-peer basis.
 
 The suggested default amount of jitter SHALL be determined by
 multiplying the base value of the appropriate timer by a random
@@ -6518,6 +6505,11 @@ Other changes tracked separately:
 - In the final tie-break step, make it explicit that the sorting
   order between IPv4 and IPv6 addresses has to be deterministic
   but is implementation-dependent. (Issue #274)
+  
+- Removed MinASOriginationInterval (and MinASOriginationIntervalTimer).
+  This is a normative change. However, it appears likely it is not
+  implemented. The associated issue links to a mailing list thread
+  discussing this. (Issue #279)
 
 - A NOTIFICATION can't be sent in response to an error in a
   NOTIFICATION. Not even if it's a header error. (Issue #294)
