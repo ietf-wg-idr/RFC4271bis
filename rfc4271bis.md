@@ -583,7 +583,7 @@ attributes and has NLRI matching that of the original route.
 The Routing Information Base (RIB) within a BGP speaker consists of
 three distinct parts:
 
-* Adj-RIBs-In: 
+* **Adj-RIBs-In**: 
    The pre-policy Adj-RIBs-In store routing information received from
    peers before the application of import policy. Their contents represent
    routes that are available to Phase 1 of the Decision Process.
@@ -599,7 +599,7 @@ three distinct parts:
    generally concern the pre-policy view, while references to routes
    available for selection generally concern the post-policy view.
 
-* Loc-RIB: 
+* **Loc-RIB**: 
    The Loc-RIB contains the routes selected by the local BGP speaker's
    Decision Process from the routing information contained in its
    Adj-RIBs-In, with local policy applied as part of the selection.
@@ -608,7 +608,7 @@ three distinct parts:
    information associated with each route is required to be resolvable
    as described in {{nexthoprules}}.
 
-* Adj-RIBs-Out: 
+* **Adj-RIBs-Out**: 
    The pre-policy Adj-RIBs-Out store information the local BGP speaker
    selected as eligible to be considered for advertisement to a given
    peer. Their contents represent routes made available by the Candidate
