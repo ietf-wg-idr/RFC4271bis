@@ -658,7 +658,7 @@ The value AS_TRANS is used in backward compatibility procedures
 involving 2-octet Autonomous System number encodings. IANA has
 registered the value 23456 for AS_TRANS in its registry "Autonomous System
 (AS) Numbers".
-<!-- xxx xref -->
+<!-- xxx xref to IANA registry -->
 
 <!-- other candidates:
 
