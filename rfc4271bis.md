@@ -1479,14 +1479,11 @@ route with an unrecognized optional transitive attribute is accepted and
 passed to other BGP peers, then the unrecognized optional transitive
 attribute of that route MUST be passed to other BGP peers with the
 Partial bit in the Attribute Flags octet set to 1.  If a route with a
-recognized, optional transitive attribute is accepted and passed
-to other BGP peers and the Partial bit in the Attribute Flags octet is
-set to 1 by some previous AS, it MUST NOT be set back to 0 by the
-current AS.  Unrecognized optional non-transitive attributes MUST be
-quietly ignored and not passed to other BGP peers.
-<!-- xxx "by some previous AS" isn't quite accurate. It could have been
- a router within our own AS. Perhaps, "... if the attribute was received
- with its Partial bit set to 1" or similar. -->
+recognized, optional transitive attribute is accepted and passed to
+other BGP peers and the attribute was received with its Partial bit set
+to 1, it MUST NOT be set back to 0 by the current AS.  Unrecognized
+optional non-transitive attributes MUST be quietly ignored and not
+passed to other BGP peers.
 
 Optional transitive attributes MAY be attached to the route by the
 originator or by any other BGP speaker in the path.  The rules for
