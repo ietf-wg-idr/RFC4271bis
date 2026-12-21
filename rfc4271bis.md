@@ -62,12 +62,8 @@ informative:
   RFC1093:
   RFC1267:
   RFC1771:
-  RFC1772:
-  RFC1930:
-  RFC1997:
   RFC2439:
   RFC2474:
-  RFC2858:
   RFC2918:
   RFC3562:
   RFC4271:
@@ -379,7 +375,7 @@ meaning to the BGP protocol and that are used throughout the text.
 
 <!-- relocated from summary of operation: 
 For more BGP-related
-information, see {{?RFC1772}}, {{?RFC1930}}, {{?RFC1997}}, and {{?RFC2858}}.
+information, see RFC1772, RFC1930, RFC1997, and RFC2858.
 -->
 
 This document is the keystone in the Internet Standard TBD_STD_NUMBER,
