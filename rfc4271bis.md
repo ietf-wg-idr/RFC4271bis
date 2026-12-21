@@ -376,6 +376,11 @@ meaning to the BGP protocol and that are used throughout the text.
 
 <!-- xxx this section is known to be unfinished. -->
 
+<!-- relocated from summary of operation: 
+For more BGP-related
+information, see {{?RFC1772}}, {{?RFC1930}}, {{?RFC1997}}, and {{?RFC2858}}.
+-->
+
 This document is the keystone in the Internet Standard TBD_STD_NUMBER,
 but that Internet Standard includes other documents as well. The reader
 should consider all documents that are part of that standard to be
@@ -419,16 +424,12 @@ extensions even at time of writing.
  ISTM that a "summary of operation" is not the right place to make
  normative requirements. -->
 
-The Border Gateway Protocol (BGP) is an inter-Autonomous System
-routing protocol.  It is built on experience gained with EGP (as
-defined in {{?RFC904}}) and EGP usage in the NSFNET Backbone (as
-described in {{?RFC1092}} and {{?RFC1093}}).  For more BGP-related
-information, see {{?RFC1772}}, {{?RFC1930}}, {{?RFC1997}}, and {{?RFC2858}}.
-This edition of the BGP-4 specification builds on its predecessor,
-{{RFC4271}}, and incorporates vital extensions that are necessary for
-operation in the current Internet.
-<!-- xxx the "more bgp-related information" list is dated and 
- incomplete. -->
+The Border Gateway Protocol (BGP) is an inter-Autonomous System routing
+protocol.  It is built on experience gained with EGP (as defined in
+{{?RFC904}}) and EGP usage in the NSFNET Backbone (as described in
+{{?RFC1092}} and {{?RFC1093}}). This edition of the BGP-4 specification
+builds on its predecessor, {{RFC4271}}, and incorporates vital
+extensions that are necessary for operation in the current Internet.
 
 The primary function of a BGP-speaking system is to exchange network
 reachability information with other BGP systems.  This network
