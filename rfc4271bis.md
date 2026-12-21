@@ -2451,8 +2451,6 @@ been exchanged with the peer).
 
 - Its length is not 8 (when the 4-octet AS Number Capability has been
 exchanged with the peer).
-<!-- xxx should the above two be written in terms of backward compat
- procedures instead? -->
  
 - The AS number it conveys is equal to 0.
 
