@@ -188,24 +188,24 @@ for interoperability and is described in {{nlrilegacy}}.
 This section provides definitions for terms that have a specific
 meaning to the BGP protocol and that are used throughout the text.
 
-Active Route:
+**Active Route**:
   : The route selected by the Routing Table as its best route. See 
     {{conceptual_input}}.
     
-Adj-RIB-In:
+**Adj-RIB-In**:
   : The Adj-RIBs-In contain unprocessed routing information that 
     has been advertised to the local BGP speaker by its peers.
 
-Adj-RIB-Out: 
+**Adj-RIB-Out**: 
   : The Adj-RIBs-Out contain the routes for advertisement to specific 
     peers by means of the local speaker's UPDATE messages.
     
-AFI:
+**AFI**:
   : Address Family Identifier. Often used
     in conjunction with SAFI (q.v.) as "AFI/SAFI", which collectively
     are, in effect, the type code that defines an NLRI encoding.
 
-Autonomous System (AS): 
+**Autonomous System (AS)**: 
   : The classic definition of an Autonomous System is a set of routers
     under a single technical administration, using an interior gateway
     protocol (IGP) and common metrics to determine how to route
@@ -219,60 +219,60 @@ Autonomous System (AS):
     routing plan, and presents a consistent picture of the
     destinations that are reachable through it.
     
-Best Path (or Bestpath):
+**Best Path (or Bestpath)**:
   : The route selected by the Phase 2 Decision Process for a
     given NLRI and installed into the Loc-RIB.
 
-BGP Identifier:
+**BGP Identifier**:
   : A 4-octet, unsigned, non-zero integer that should be unique within 
     an AS.  The value of the BGP Identifier for a BGP speaker is
     determined on startup and is the same for every local interface and
     every BGP peer.
 
-BGP speaker:
+**BGP speaker**:
   : A router that implements BGP.
 
-EBGP: 
+**EBGP**: 
   : External BGP (BGP connection between external peers).
 
-Export Policy:
+**Export Policy**:
   : A local policy to be applied in selecting the information contained
     in the Adj-RIBs-Out. As described in {{rib}}, the Adj-RIBs-Out
     contain information that has been selected for advertisement to other
     BGP speakers.
 
-External peer:
+**External peer**:
   : Peer that is in a different Autonomous System than the local
     system.
 
-IBGP:
+**IBGP**:
   : Internal BGP (BGP connection between internal peers).
 
-Internal peer:
+**Internal peer**:
   : Peer that is in the same Autonomous System as the local system.
 
-IGP:
+**IGP**:
   : Interior Gateway Protocol - a routing protocol used to exchange
     routing information among routers within a single Autonomous
     System.
 
-Import Policy:
+**Import Policy**:
   : A local policy to be applied to the information contained in the
     Adj-RIBs-In. As described in {{rib}}, the Adj-RIBs-In contain
     information learned from other BGP speakers, and the application of
     the Import Policy results in the routes that will be considered in
     the Decision Process by the local BGP speaker.
     
-IP Address:
+**IP Address**:
   : An Internet Protocol Version 4 (IPv4) or Internet Protocol 
     Version 6 (IPv6) address. Where a specific version of the Internet
     Protocol is intended, it will be indicated as "IPv4" or "IPv6".
 
-IP Address Prefix:
+**IP Address Prefix**:
   : A prefix as described in {{nlri}}, representing an IP address or
     contiguous range of IP addresses.
     
-Key:
+**Key**:
   : Some NLRI types, for example the MAC/IP advertisement route defined 
     in {{RFC7432}}, contain fields that participate in route identity,
     and ancillary fields that do not. Such documents sometimes refer to
@@ -281,7 +281,7 @@ Key:
     all of the NLRI participates in route identity, and therefore the key
     is the same as the NLRI.
 
-Legacy IPv4 Encoding:
+**Legacy IPv4 Encoding**:
   : Although this protocol can encode information about many different
     address families, IPv4 (uniquely among all address families) has two
     encodings available. The encoding specified in {{nlrilegacy}}, which
@@ -291,19 +291,19 @@ Legacy IPv4 Encoding:
     the preferred encoding is that specified in {{mpreach}} and 
     {{mpunreach}}.
    
-Loc-RIB:
+**Loc-RIB**:
   : The Loc-RIB contains the routes that have been selected by the
     local BGP speaker's Decision Process.
 
-MP_REACH_NLRI:
+**MP_REACH_NLRI**:
   : Path attribute defined in {{mpreach}} to allow NLRI of any AFI/SAFI
     to be announced, as well as next hops of any AFI/SAFI.
     
-MP_UNREACH_NLRI:
+**MP_UNREACH_NLRI**:
   : Path attribute defined in {{mpunreach}} to allow NLRI of any 
     AFI/SAFI to be withdrawn.
     
-NLRI:
+**NLRI**:
   : Network Layer Reachability Information. The AFI/SAFI identify
     the encoding and semantics of the NLRI (unless the legacy encoding
     is in use, in which case the encoding and semantics are fixed and
@@ -323,19 +323,19 @@ NLRI:
     traditional network-layer reachability. The term "NLRI" is retained
     for historical reasons.
     
-Prefix:
+**Prefix**:
   : An address prefix as defined in {{nlri}}. A prefix can be an 
     IP Address Prefix, or a prefix of some other address family. Some
     documents that define new NLRI types refer to them as "prefixes" for
     historical reasons, even when they do not exhibit prefix
     relationships (see also "Key", "NLRI").
 
-Recognized:
+**Recognized**:
   : A path attribute, or other message type or part identified by a type
     code, is said to be "recognized" if the local implementation
     contains support for processing it according to its type code.
     
-Route:
+**Route**:
   : In the context of the BGP protocol, a unit of information that pairs
     an NLRI with an associated set of path attributes. In other
     contexts, particularly when discussing the Routing Table and other
@@ -345,7 +345,7 @@ Route:
     In the address families defined by this document, the NLRI is an IP
     address prefix that identifies a set of destinations.
     
-Routing Table:
+**Routing Table**:
   : A database of routing information used by the local system for 
     packet forwarding (or for construction of the forwarding table) and
     for next-hop resolution. The Routing Table may contain routes
@@ -356,16 +356,16 @@ Routing Table:
     source, is a matter of local policy and is not specified in this
     document. 
      
-RIB:
+**RIB**:
   : Routing Information Base.
   
-SAFI:
+**SAFI**:
   : Subsequent Address Family Identifier. 
     Often used in conjunction with AFI (q.v.) as "AFI/SAFI", which
     collectively are, in effect, the type code that defines an NLRI
     encoding.
 
-Unrecognized:
+**Unrecognized**:
   : See Recognized.
     
 ##  Specification of Requirements
@@ -698,11 +698,11 @@ layout of the fields is shown below:
 ~~~~
 {: title="Message Header Format"}
 
-Marker:
+**Marker**:
   : This 16-octet field is included for compatibility; it MUST be
     set to all ones.
 
-Length:
+**Length**:
   : This 2-octet unsigned integer indicates the total length of the
     message, including the header in octets.  Thus, it allows one
     to locate the (Marker field of the) next message in the TCP
@@ -714,7 +714,7 @@ Length:
     message. ({{RFC8654}}, if used, increases the maximum for 
     message types other than OPEN and KEEPALIVE.)
 
-Type:
+**Type**:
   : This 1-octet unsigned integer indicates the type code of the
     message.  This document defines the following type codes:
 
@@ -759,11 +759,11 @@ portion contains the following fields:
 ~~~~
 {: title="OPEN Message common portion"}
 
-Version:
+**Version**:
   : This 1-octet unsigned integer indicates the protocol version
     number of the message.  The current BGP version number is 4.
 
-My Legacy Autonomous System:
+**My Legacy Autonomous System**:
   : This is a 2-octet unsigned integer present for backward 
     compatibility with older editions of the protocol. If the Autonomous
     System number of the sender can be represented in 16 bits (in other
@@ -776,7 +776,7 @@ My Legacy Autonomous System:
     procedures are in use with a peer that does not support 4-octet AS
     numbers; see {{as2byteopen}} for details. The value MUST NOT be 0.
 
-Hold Time:
+**Hold Time**:
   : This 2-octet unsigned integer indicates the number of seconds
     the sender proposes for the value of the Hold Timer.  Upon
     receipt of an OPEN message, a BGP speaker MUST calculate the
@@ -788,14 +788,14 @@ Hold Time:
     seconds that may elapse between the receipt of successive
     KEEPALIVE and/or UPDATE messages from the sender.
 
-BGP Identifier:
+**BGP Identifier**:
    : This 4-octet unsigned integer indicates the BGP Identifier of
      the sender.  A given BGP speaker sets the value of its BGP
      Identifier to a valid BGP Identifier. The value of the BGP
      Identifier is determined upon startup and is the same for every
      local interface and BGP peer.
      
-Optional Parameters:
+**Optional Parameters**:
    : The OPEN message will ordinarily include one or more Optional
      Parameters following the common portion. Their encoding and 
      decoding are described below.
@@ -822,12 +822,12 @@ determined as follows:
 
 The following have the same semantics in both encodings:
 
-Length:
+**Length**:
   : The length of the Optional Parameters is encoded as an unsigned
     integer.  The size and location of this integer depend on the
     encoding in use.
 
-Optional Parameters:
+**Optional Parameters**:
   : This field contains a list of optional parameters, in which
     each parameter is encoded as a <Parameter Type, Parameter
     Length, Parameter Value> triplet: 
@@ -845,14 +845,14 @@ Optional Parameters:
 ~~~~
 {: title="Optional Parameter Format"}
 
-Parameter Type:
+**Parameter Type**:
   : A 1-octet field that identifies individual parameters.  
   
-Parameter Length:
+**Parameter Length**:
   : A 1-octet or 2-octet (depending on encoding in use) unsigned integer
     that contains the length of the Parameter Value field in octets.  
   
-Parameter Value:
+**Parameter Value**:
   : A variable-length field that is interpreted according to the value
     of the Parameter Type field. 
 
@@ -880,13 +880,13 @@ octets or less.
 ~~~~
 {: title="OPEN Message Format (non-extended variant)"}
 
-Optional Parameters Length ("Opt Parm Len"):
+**Optional Parameters Length** ("Opt Parm Len"):
   : A 1-octet unsigned integer; its value is the Length described in the
     parent subsection. If its value is 0, no Optional Parameters are
     present. Note that the value can be 255, if the size of Optional
     Parameters is exactly 255 octets.
     
-Optional Parameters:
+**Optional Parameters**:
   : As described in the parent subsection.
 
 When this encoding is in use, the Parameter Length field of each
@@ -906,13 +906,13 @@ optional parameter occupies 1 octet.
 ~~~~
 {: title="OPEN Message Format (extended variant)" #ext-open}
 
-Non-Extended Optional Parameters Length ("Non-Ext OP Len"):
+**Non-Extended Optional Parameters Length** ("Non-Ext OP Len"):
   : This 1-octet unsigned integer MUST be set to 255 (this is for
     historical reasons; the value is not used). Its value 
     MUST be ignored on receipt once the use of the extended format 
     is determined positively as described in the parent subsection.
     
-Non-Extended Optional Parameters Type ("Non-Ext OP Type"):
+**Non-Extended Optional Parameters Type** ("Non-Ext OP Type"):
   : The 1-octet field following the Non-Ext OP Len (which would 
     be the first Optional Parameter Type field in the non-extended
     format and is called "Non-Ext OP Type" in the figure above) MUST be
@@ -920,7 +920,7 @@ Non-Extended Optional Parameters Type ("Non-Ext OP Type"):
     field is the indication that the extended format is in use, as 
     described in the parent subsection.
 
-Extended Optional Parameters Length ("Extended Opt. Parm. Length"):
+**Extended Optional Parameters Length** ("Extended Opt. Parm. Length"):
   : A 2-octet unsigned integer; its value is the Length described in the
     parent subsection. If its value is 0, no Optional Parameters are
     present.
@@ -969,15 +969,15 @@ triple is encoded as shown below:
 
 The use and meaning of these fields are as follows:
 
-Capability Code:
+**Capability Code**:
   : Capability Code is a 1-octet unsigned integer that identifies
     individual capabilities.
 
-Capability Length:
+**Capability Length**:
   : Capability Length is a 1-octet unsigned integer that contains 
     the length of the Capability Value field in octets. 
 
-Capability Value:
+**Capability Value**:
   : Capability Value is a variable-length field that is interpreted
     according to the value of the Capability Code field.
 
@@ -1053,16 +1053,16 @@ set of path attributes, as shown below:
 ~~~~
 {: title="UPDATE message format"}
 
-Legacy Withdrawn Routes Length:
+**Legacy Withdrawn Routes Length**:
   : This 2-octet field MUST be zero (MBZ) on transmission and
     ignored on receipt when this encoding is used. In the legacy IPv4
     encoding, the field can have a non-zero value ({{nlrilegacyupdate}}).
 
-Total Path Attribute Length:
+**Total Path Attribute Length**:
   : This 2-octet unsigned integer indicates the total length of 
     the Path Attributes field in octets. 
 
-Path Attributes:
+**Path Attributes**:
   : A variable-length sequence of path attributes is present in
    every UPDATE message.  Each path attribute is a triple
    &lt;attribute type, attribute length, attribute value&gt; of variable
@@ -1230,7 +1230,7 @@ contains the following fields:
 {: title="NOTIFICATION Message Format"}
 <!-- the extra space before the close paren above is to keep aasvg from rendering a spurious line -->
 
-Error Code:
+**Error Code**:
   : This 1-octet unsigned integer indicates the type of
    NOTIFICATION.  The following Error Codes are defined 
    by this document. The authoritative list is maintained
@@ -1246,7 +1246,7 @@ Error Code:
 |  6        | Cease                        |   {{ceaseerr}}  |
 {: title="NOTIFICATION Error Codes"}
 
-Error subcode:
+**Error subcode**:
   : This 1-octet unsigned integer provides more specific
    information about the nature of the reported error.  Each Error
    Code may have one or more Error Subcodes associated with it.
@@ -1314,7 +1314,7 @@ generated by the error handling procedures specified in this document.
 | 8     | Out of Resources                                |
 {: title="Cease Error Subcodes"}
 
-Data:
+**Data**:
   : This variable-length field is used to diagnose the reason for
    the NOTIFICATION.  The contents of the Data field depend upon
    the Error Code and Error Subcode.  See {{errorhandling}} for more
@@ -1345,17 +1345,17 @@ prefix>, whose fields are described below:
 
 The use and meaning of these fields are as follows:
 
-* Length:
-   The Length field indicates the length, in bits, of the address
-   prefix.  A length of zero indicates a prefix that matches all 
-   (as specified by the address family) addresses, with the Prefix 
-   field absent.
+**Length**:
+  : The Length field indicates the length, in bits, of the address
+    prefix.  A length of zero indicates a prefix that matches all (as
+    specified by the address family) addresses, with the Prefix field
+    absent.
 
-* Prefix:
-  The Prefix field contains an address prefix followed by enough
-  trailing bits to make the end of the field fall on an octet boundary.
-  Trailing bits MUST be set to zero on transmission and MUST be
-  disregarded on receipt.
+**Prefix**:
+  : The Prefix field contains an address prefix followed by enough
+    trailing bits to make the end of the field fall on an octet
+    boundary. Trailing bits MUST be set to zero on transmission and MUST
+    be disregarded on receipt.
    
 These 2-tuples are sometimes referred to as "prefixes". When used this
 way, "prefix" means the entire 2-tuple, both the Length field and the
@@ -1423,15 +1423,15 @@ Capability Value field is defined as:
 
    The use and meaning of these fields are as follows:
 
-AFI:
+**AFI**:
  : Address Family Identifier (16 bit), encoded the same way as
    in {{mpreach}}. AFI 1 denotes IPv4 and AFI 2 denotes IPv6. 
 
-Res.:
+**Res.**:
  : Reserved (8 bit) field.  MUST be set to 0 by the sender
    and ignored by the receiver.
 
-SAFI:
+**SAFI**:
  : Subsequent Address Family Identifier (8 bit), encoded the
    same way as in {{mpreach}}. SAFI 1 denotes unicast routing
    information and SAFI 2 denotes multicast routing information.
@@ -1541,7 +1541,7 @@ The attribute is encoded as shown below:
 
 The use and meaning of these fields are as follows:
 
-Address Family Identifier (AFI):
+**Address Family Identifier** (AFI):
   : This field in combination with the Subsequent Address Family
      Identifier field identifies the set of Network Layer protocols to
      which the address carried in the Next Hop field must belong, the
@@ -1555,7 +1555,7 @@ Address Family Identifier (AFI):
      are specified in the IANA's Address Family Numbers registry
      {{IANA.address-family-numbers}}.
    
-Subsequent Address Family Identifier (SAFI):
+**Subsequent Address Family Identifier** (SAFI):
    : This field in combination with the Address Family Identifier
      field identifies the set of Network Layer protocols to which the
      address carried in the Next Hop must belong, the way in which the
@@ -1568,12 +1568,12 @@ Subsequent Address Family Identifier (SAFI):
      <!-- xxx it would be nice to factor out the redundant text from 
       afi and safi -->
 
-Length of Next Hop Network Address:
+**Length of Next Hop Network Address**:
    : A 1-octet field whose value expresses the length of the "Network
      Address of Next Hop" field, measured in octets. Collectively, this
      field and the next are also called the "Next Hop field."
 
-Network Address of Next Hop:
+**Network Address of Next Hop**:
    : A variable-length field that contains the Network Address of the next
      router on the path to the destination system.  The Network Layer
      protocol associated with the Network Address of the Next Hop is
@@ -1581,11 +1581,11 @@ Network Address of Next Hop:
      attribute. Collectively, this field and the previous are also
      called the "Next Hop field."
 
-Reserved:
+**Reserved**:
    : A 1-octet field that MUST be set to 0, and MUST be ignored
      upon receipt.
 
-Network Layer Reachability Information (NLRI):
+**Network Layer Reachability Information** (NLRI):
    : A variable-length field that contains the NLRI being advertised.
      The semantics of the NLRI are identified by the <AFI, SAFI>
      combination carried in the attribute.
@@ -1729,7 +1729,7 @@ The attribute is encoded as shown below:
 
 The use and meaning of these fields are as follows:
 
-Address Family Identifier (AFI): 
+**Address Family Identifier** (AFI): 
 : This field in combination with the Subsequent Address Family
  Identifier field identifies the semantics of Withdrawn Routes 
  Network Layer Reachability Information carried in the attribute.
@@ -1738,13 +1738,13 @@ Address Family Identifier (AFI):
  field are specified in the IANA's Address Family Numbers
  registry {{IANA.address-family-numbers}}.
 
-Subsequent Address Family Identifier (SAFI):
+**Subsequent Address Family Identifier** (SAFI):
 : This field in combination with the Address Family Identifier
  field identifies the semantics of Withdrawn Routes Network
  Layer Reachability Information carried in the attribute.
  <!-- xxx why aren't we also referencing the iana safi reg? -->
 
-Withdrawn Routes Network Layer Reachability Information:
+**Withdrawn Routes Network Layer Reachability Information**:
  : A variable-length field that contains the NLRI being withdrawn.
    The semantics of the NLRI are identified by the <AFI, SAFI>
    combination carried in the attribute.
@@ -5311,13 +5311,13 @@ Path attributes that have different type codes cannot be aggregated
 together.  Path attributes of the same type code may be aggregated,
 according to the following rules:
 
-Next hop:
+**Next hop**:
    : When aggregating routes that have different next hop information 
      ({{nexthoprules}}), the next hop of the aggregated route
      SHALL identify an interface on the BGP speaker that performs
      the aggregation.
 
-ORIGIN attribute:
+**ORIGIN attribute**:
    : If at least one route among routes that are aggregated has
      ORIGIN with the value INCOMPLETE, then the aggregated route
      MUST have the ORIGIN attribute with the value INCOMPLETE.
@@ -5327,7 +5327,7 @@ ORIGIN attribute:
      all other cases, the value of the ORIGIN attribute of the
      aggregated route is IGP.
 
-AS_PATH attribute:
+**AS_PATH attribute**:
    : If routes to be aggregated have identical AS_PATH attributes,
      then the aggregated route has the same AS_PATH attribute as
      each individual route.
@@ -5365,12 +5365,12 @@ AS_PATH attribute:
      "consistent brief" which further truncates the AS_PATH under
      some circumstances.
      
-ATOMIC_AGGREGATE:
+**ATOMIC_AGGREGATE**:
    : If at least one of the routes to be aggregated has
      ATOMIC_AGGREGATE path attribute, then the aggregated route
      SHALL have this attribute as well.
 
-AGGREGATOR:
+**AGGREGATOR**:
    : Any AGGREGATOR attributes from the routes to be aggregated MUST
      NOT be included in the aggregated route.  The BGP speaker
      performing the route aggregation MAY attach a new AGGREGATOR
@@ -5763,7 +5763,7 @@ some of the shown fields may not be present in every UPDATE message):
 ~~~~
 {: title="UPDATE message format"}
 
-Withdrawn Routes Length:
+**Withdrawn Routes Length**:
   : This 2-octet unsigned integer indicates the total length of
    the Withdrawn Routes field in octets.  Its value allows the
    length of the Network Layer Reachability Information field to
@@ -5773,19 +5773,19 @@ Withdrawn Routes Length:
    service, and that the Withdrawn Routes field is not present in
    this UPDATE message.
 
-Withdrawn Routes:
+**Withdrawn Routes**:
   : This is a variable-length field that contains a list of IPv4
    address prefixes for the routes that are being withdrawn from
    service.  Each IPv4 address prefix is encoded as specified in
    {{ipv4}}.
    
-Total Path Attribute Length:
+**Total Path Attribute Length**:
   : As specified in {{updatefmt}}.
   
-Path Attributes:
+**Path Attributes**:
   : As specified in {{updatefmt}}.
 
-Network Layer Reachability Information:
+**Network Layer Reachability Information**:
    : This variable-length field contains a list of IPv4 address
    prefixes, encoded as specified in {{ipv4}}.  The length, in octets,
    of the Network Layer Reachability Information is not encoded
@@ -5832,8 +5832,8 @@ will be equal to 0).
 (See also {{robustness}}.)
 
 ### Legacy NEXT_HOP Attribute (Type Code 3) {#legacynexthop}
-NEXT_HOP:
-: NEXT_HOP is an attribute whose Optional bit is set to 0, whose
+
+NEXT_HOP is an attribute whose Optional bit is set to 0, whose
 Transitive bit is set to 1, and whose Partial bit is set to 0. It MUST
 NOT be included with any update, unless the legacy encoding is in use.
 If the legacy encoding is in use, the NEXT_HOP MUST be included with
