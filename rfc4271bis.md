@@ -2648,10 +2648,9 @@ resolution procedure:
    integers.
 
 2. If the value of the local BGP Identifier is less than the
-   remote one, the local system closes the BGP connection that
-   already exists (the one that is already in the OpenConfirm
-   state), and accepts the BGP connection initiated by the remote
-   system.
+   remote one, the local system closes the BGP connection that it
+   initiated, and accepts the BGP connection initiated by the
+   remote system.
    
 3. In the case of an external BGP connection, if the BGP Identifiers 
    of the peers involved in the connection collision are identical, 
@@ -2660,10 +2659,12 @@ resolution procedure:
    between one member autonomous system and another member autonomous
    system is not considered "external" for this purpose.)
 
-4. Otherwise, the local system closes the newly created BGP
-   connection (the one associated with the newly received OPEN
-   message), and continues to use the existing one (the one that
-   is already in the OpenConfirm state).
+4. Otherwise, the local system closes the BGP connection
+   initiated by the remote system, and continues to use the one
+   that it initiated.
+
+Either of the two connections could be the one that is already in
+the OpenConfirm state.
 
 Unless allowed via configuration, a connection collision with an
 existing BGP connection that is in the Established state causes
@@ -6481,6 +6482,11 @@ Other changes tracked separately:
   pattern to OPEN Message Error Handling, Finite State Machine Error
   Handling and Message Header Error Handling. (Issue #198)
   
+- Steps 2 and 4 of the collision resolution procedure now select the
+  connection to close by who initiated it, consistent with the
+  convention stated above them, instead of by which connection
+  reached OpenConfirm first. (Issue #206)
+
 - Renamed most of the "foo Message Format" sections to "foo Message"
   instead. They cover more than just formats. Renamed the "BGP bar"
   sections to "bar" instead. The "BGP" is obvious in context. (Issue
