@@ -631,6 +631,9 @@ maintain separate copies of routing information for each conceptual
 database. The choice of implementation is not constrained by the
 protocol.
 
+Further explanation of the relationships between the various RIBs
+can be found in {{conceptual_model}}.
+
 # Protocol Invariants {#invariants}
 
 The following requirements apply throughout this specification.
@@ -4562,7 +4565,7 @@ system:
 
 # Route Processing
 
-## Conceptual Route Processing Model
+## Conceptual Route Processing Model {#conceptual_model}
 
 BGP route processing encompasses the receipt of routing information,
 route selection and installation, and the subsequent selection and
