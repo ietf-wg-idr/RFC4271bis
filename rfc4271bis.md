@@ -2472,9 +2472,10 @@ outside the scope of this document.
 
 ##  Hold Timer Expired Error Handling {#holdtimerexperr}
 
-If a system does not receive at least one BGP message within the
-negotiated HoldTime, then the NOTIFICATION message with the Hold Timer
-Expired Error Code is sent and the BGP connection is closed.
+If a system does not receive at least one KEEPALIVE, UPDATE, and/or
+NOTIFICATION message within the negotiated HoldTime, then the
+NOTIFICATION message with the Hold Timer Expired Error Code is sent and
+the BGP connection is closed.
 
 ## Send Hold Timer Expired Error Handling {#sendholdtimerexperr}
 
@@ -6354,7 +6355,8 @@ To do and/or not done:
 
 - Any BGP message resets the hold timer, not just certain 
   types. This is nominally a normative change, but I believe in this
-  case the spec was incorrect. (Issue #181)
+  case the spec was incorrect. (Issue #181) (Note that this change was
+  backed out in Version 10.)
 
 - Rewrite RIB conceptual description for greater accuracy and 
   brevity. (Issue #183)
@@ -6470,6 +6472,9 @@ Other changes tracked separately:
 
 - Cleaned up two missed cases of mentioning always-compare-med.
   (Issue #176)
+  
+- Restored the original holdtime reset condition (only the original
+  three message types, not "any message"). (Issue #181)
   
 - Restructure "Sending a Cease" to be more readable, using a 
   definition list and moving subcodes to the front. Applied the same
