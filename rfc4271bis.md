@@ -4670,8 +4670,57 @@ means that if the selected candidate for a given NLRI changes, Phase 3
 is informed, and if there is no longer a selected candidate matching a
 given NLRI, Phase 3 is also informed.
 
-This specification does not prescribe how this selection is implemented,
-and other models besides those illustrated are possible.
+~~~~ aasvg
++----------------------------------------------------------------+
+|                                      ......................... |
+|                                      :      Output Stage     : |
+| ...............                      :  .------------.       : |
+| : Input Stage :-----route source------>|  Candidate   |      : |
+| : (route      :       ...            : |    Route     | ...  : |
+| :  source(s)) :- - -route source- - -->| Distribution |      : |
+| ...............                      : |   Process    |      : |
+|                                      :  '------------'       : |
+|                                      ......................... |
+| (a) High-level flow from input to output                       |
++--------------------+-------------------------------------------+
+|   +---------+      | +------+ +--------+ +--------+ +--------+ |
+|   | Routing |      | | Loc- | |Protocol| |Protocol| |Protocol| |
+|   |  Table  |      | | RIB  | |   A    | |   B    | |   C    | |
+|   +----+----+      | +--+---+ +---+----+ +--------+ +---+----+ |
+|        |           |    |         |                     |      |
+|        |           |    |    +----+                     |      |
+|        |           |    |    |                          |      |
+|        |           |    |    |   +----------------------+      |
+|        |           |    |    |   |                             |
+|        v           |    v    v   v                             |
+|  .------------.    |  .------------.                           |
+| |  Candidate   |   | |  Candidate   |               +--------+ |
+| |    Route     |   | |    Route     |<--------------+Protocol| |
+| | Distribution |   | | Distribution |               |   D    | |
+| |   Process    |   | |   Process    |               +--------+ |
+|  '------------'    |  '------------'                           |
+|                    |                                           |
+| (b) Routing Table  | (c) Protocol                              |
+|     Centered Model |     Centered Model                        |
++--------------------+-------------------------------------------+
+~~~~
+{: title="Conceptual Input-Output Flow" #conceptual_io_flow}
+
+{{conceptual_io_flow}} illustrates the relationship between the input
+and output stages. Sub-figure (a) shows the high-level flow, in which
+one or more route sources supply routes to the Candidate Route
+Distribution Process. The ellipsis within the Output Stage represents
+the subsequent processing described in {{conceptual_output}}.
+
+Sub-figures (b) and (c) illustrate how this flow is realized in the
+Routing Table Centered and Protocol Centered models, respectively. In
+(b), the Routing Table is the sole source of candidate routes. In (c),
+candidate routes can come from the Loc-RIB and from other sources, such
+as routing protocols. Protocol B has no outgoing arrow to illustrate
+that not every source necessarily contributes routes for advertisement.
+
+Other models, not illustrated, are possible, provided they preserve
+the architectural relationship shown in sub-figure (a).
 
 #### Routing Table Centered
 
